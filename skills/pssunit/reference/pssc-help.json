@@ -1,0 +1,4678 @@
+{
+  "args": [
+    {
+      "default": null,
+      "flags": [
+        "--version"
+      ],
+      "help": "show program's version number and exit",
+      "kind": "version",
+      "name": "version",
+      "nargs": 0,
+      "positional": false,
+      "required": false,
+      "type": null
+    }
+  ],
+  "commands": [
+    {
+      "args": [
+        {
+          "default": null,
+          "flags": [],
+          "help": "PSS source file(s)",
+          "kind": "store",
+          "name": "sources",
+          "nargs": "+",
+          "positional": true,
+          "required": true,
+          "type": "str"
+        },
+        {
+          "default": "python",
+          "flags": [
+            "-t",
+            "--target"
+          ],
+          "help": "output target (see `pssc targets`); default: python",
+          "kind": "store",
+          "name": "target",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": ".",
+          "flags": [
+            "-o",
+            "--output-dir"
+          ],
+          "help": "directory for generated files (created if absent); default: .",
+          "kind": "store",
+          "name": "output_dir",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--dump-ir"
+          ],
+          "help": "also write the canonical IR Context as YAML to FILE",
+          "kind": "store",
+          "metavar": "FILE",
+          "name": "dump_ir",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "-q",
+            "--quiet"
+          ],
+          "help": "do not print written file paths",
+          "kind": "flag",
+          "name": "quiet",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "choices": [
+            "native",
+            "expand"
+          ],
+          "default": "native",
+          "flags": [
+            "--reg-rmw"
+          ],
+          "help": "lowering for masked register writes: 'native' emits write_val_masked; 'expand' emits read_val + write_val, for a backend with no read-modify-write primitive; default: native",
+          "kind": "store",
+          "name": "reg_rmw",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "--no-comments"
+          ],
+          "help": "do not carry PSS comments into the generated code",
+          "kind": "flag",
+          "name": "no_comments",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "const": true,
+          "default": null,
+          "flags": [
+            "--keep-detached-comments"
+          ],
+          "help": "also carry the comments a blank line detaches from a statement in a function or exec body; file-scope and declaration comments stay dropped",
+          "kind": "flag",
+          "name": "keep_detached_comments",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--export-action"
+          ],
+          "help": "action to expose as an export entry point (repeatable; default: the auto-detected single root action)",
+          "kind": "append",
+          "metavar": "NAME",
+          "name": "export_actions",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--target-cfg"
+          ],
+          "help": "override a target_cfg_pkg constant, e.g. HAVE_EVENT_WAIT=false (repeatable; see `pssc targets`)",
+          "kind": "append",
+          "metavar": "NAME=VALUE",
+          "name": "target_cfg",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": null,
+          "flags": [
+            "-X",
+            "--target-opt"
+          ],
+          "help": "pass a target-specific option (repeatable). NAME is defined by the target; a bare NAME means NAME=true",
+          "kind": "append",
+          "metavar": "NAME=VALUE",
+          "name": "target_opts",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--root-action"
+          ],
+          "help": "C targets: action whose activity the generated main runs (simple or qualified name; default: auto-detect the single top action)",
+          "kind": "store",
+          "metavar": "NAME",
+          "name": "root_action",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "--runtime-solve"
+          ],
+          "help": "C targets: force dv-solve runtime solving",
+          "kind": "flag",
+          "name": "runtime_solve",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "--presolve"
+          ],
+          "help": "C targets: force compile-time pre-solving (bake constant values)",
+          "kind": "flag",
+          "name": "presolve",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--root"
+          ],
+          "help": "op-model: root component type to generate the API for",
+          "kind": "store",
+          "metavar": "COMP",
+          "name": "progseq_root",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "const": false,
+          "default": true,
+          "flags": [
+            "--no-core-copy"
+          ],
+          "help": "op-model: do not copy the core seam header(s) into the output dir",
+          "kind": "flag",
+          "name": "progseq_core_copy",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--ctor-name"
+          ],
+          "help": "op-model: name of the `solve function` that is the constructor (default: ctor, init or initialize)",
+          "kind": "store",
+          "metavar": "NAME",
+          "name": "progseq_ctor_name",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--emit-manifest"
+          ],
+          "help": "op-model: also write the elaborated model as JSON -- components, operations and signatures, register offsets, generated files and their roles. For a consumer that needs to know what the API contains without parsing generated code (see targets/manifest.py)",
+          "kind": "store",
+          "metavar": "FILE",
+          "name": "progseq_manifest",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "--line-directives"
+          ],
+          "help": "op-model: precede each generated statement with a line directive naming its PSS source line (`#line` in C and C++, SystemVerilog's own line directive in SV, a `# file:line` comment in Python), so a debugger or coverage tool reports the PSS source rather than the generated file",
+          "kind": "flag",
+          "name": "line_directives",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--prefix"
+          ],
+          "help": "c-progseq: symbol/file prefix (default: root name sans _c)",
+          "kind": "store",
+          "metavar": "NAME",
+          "name": "c_prefix",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": [],
+          "flags": [
+            "--prefix-map"
+          ],
+          "help": "c-progseq: rename one component type: its C type and its symbol prefix. The escape hatch for two component types whose names collide, which is otherwise a generation error",
+          "kind": "append",
+          "metavar": "TYPE=PREFIX",
+          "name": "c_prefix_map",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "choices": [
+            "vtable",
+            "direct",
+            "mmio"
+          ],
+          "default": "mmio",
+          "flags": [
+            "--link-style"
+          ],
+          "help": "c-progseq: memory-access seam (default: mmio). mmio and direct reach registers through the register-layout struct; vtable keeps per-register accessors, which carry its bus handle",
+          "kind": "store",
+          "name": "c_link_style",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "choices": [
+            "pointer",
+            "functions",
+            "selectable"
+          ],
+          "default": null,
+          "flags": [
+            "--mem-access"
+          ],
+          "help": "op-model-c: the memory-access MECHANISM, superseding the direct/mmio spelling of --link-style. 'pointer' dereferences the address; 'functions' calls extern symbols; 'selectable' defers the choice to the C compile line (-DPSSC_MEM_ACCESS_FUNCTIONS). Every one reaches registers through the register-layout struct and routes the access through the chosen mechanism. Omitted: --link-style decides",
+          "kind": "store",
+          "name": "c_mem_access",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "choices": [
+            "bitfields",
+            "accessors"
+          ],
+          "default": "bitfields",
+          "flags": [
+            "--reg-style"
+          ],
+          "help": "c-progseq: register value layout (default: bitfields, LE)",
+          "kind": "store",
+          "name": "c_reg_style",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "choices": [
+            "malloc",
+            "static"
+          ],
+          "default": "malloc",
+          "flags": [
+            "--lifecycle"
+          ],
+          "help": "op-model-c: how the root object is obtained. 'malloc' (default) also emits <prefix>_create()/_destroy(); 'static' emits only <prefix>_init() and links no allocator, for a target with no heap",
+          "kind": "store",
+          "name": "c_lifecycle",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "--emit-stubs"
+          ],
+          "help": "op-model-c: also write <prefix>_stubs.c with a WEAK empty pssc_message(), so a link succeeds before the platform side exists. No memory primitive and no model-declared import is ever stubbed -- see the file's own banner for why",
+          "kind": "flag",
+          "name": "c_emit_stubs",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "choices": [
+            32,
+            64
+          ],
+          "default": 64,
+          "flags": [
+            "--addr-bits"
+          ],
+          "help": "op-model-c: width of pssc_addr_t (default 64, matching PSS addr_handle_t). 32 saves 4 bytes per address held in a component, and is required on a target whose pointers are 32-bit unless --link-style is vtable: every other seam forms register addresses as pointers, and the generated code fails a static assertion if pssc_addr_t is wider. Narrow it only when the device map fits, which this generator cannot check",
+          "kind": "store",
+          "name": "c_addr_bits",
+          "positional": false,
+          "required": false,
+          "type": "int"
+        },
+        {
+          "default": [],
+          "flags": [
+            "--include"
+          ],
+          "help": "op-model-c: extra #include in the generated header, placed BEFORE the seam includes so it can define PSSC_MEM_BARRIER, PSSC_CHAN_ENTER/EXIT or PSSC_UNREACHABLE. Repeatable; order preserved. Bare names are quoted, <angled> is passed through",
+          "kind": "append",
+          "metavar": "HEADER",
+          "name": "c_include",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": [],
+          "flags": [
+            "--include-impl"
+          ],
+          "help": "op-model-c: extra #include in the generated .c only, for something the bodies need but no caller should see. Ignored under --header-only, where there is no separate .c",
+          "kind": "append",
+          "metavar": "HEADER",
+          "name": "c_include_impl",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "--omit-stdint"
+          ],
+          "help": "op-model-c: do not emit #include <stdint.h>/<stdbool.h>. For a platform that supplies the fixed-width types itself; pair with --include so something still declares uint32_t",
+          "kind": "flag",
+          "name": "c_omit_stdint",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "--fold-constants"
+          ],
+          "help": "op-model-c: write every named PSS constant (`static const`, package `const`) as its value, as before 0.3. By default a constant a body names is a macro the header defines `#ifndef`, so a -D or a project header may change it",
+          "kind": "flag",
+          "name": "c_fold_constants",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "--header-only"
+          ],
+          "help": "c-progseq: emit a single self-contained .h -- every body, register layout and accessor `static inline`, and no .c. The default emits both, with the implementation in the .c",
+          "kind": "flag",
+          "name": "c_header_only",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "choices": [
+            "none",
+            "import"
+          ],
+          "default": "none",
+          "flags": [
+            "--yield"
+          ],
+          "help": "op-model-c: how `yield` lowers. 'none' (default) emits nothing -- a bare-metal target has no scheduler to yield to, so the surrounding loop becomes a tight poll. 'import' calls yield_(), for a platform that wants to charge for a spin (WFI, watchdog kick, delay)",
+          "kind": "store",
+          "name": "c_yield",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "choices": [
+            "reject",
+            "poll",
+            "yield"
+          ],
+          "default": "reject",
+          "flags": [
+            "--chan-wait"
+          ],
+          "help": "op-model-c: how a BLOCKING channel get()/put() lowers. 'reject' (default) refuses the model: there is no scheduler to suspend to. 'yield' lowers get() like a PSS `yield` -- a NOP under `--yield none` -- and takes any posted value; for a model whose waits are hints inside a re-check loop. 'poll' spins on the channel's volatile flag, calling the platform's yield_() between tries, so an ISR's post ends the wait",
+          "kind": "store",
+          "name": "c_chan_wait",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "choices": [
+            "none",
+            "message",
+            "unreachable"
+          ],
+          "default": "message",
+          "flags": [
+            "--match-default"
+          ],
+          "help": "op-model-c: what an unmatched `match` subject does when the model states no default. PSS makes it an error (3.1 \u00a722.7.9) and a C `switch` with no default silently does nothing, so 'none' is available but is not the default",
+          "kind": "store",
+          "name": "c_match_default",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "choices": [
+            "import",
+            "none"
+          ],
+          "default": "import",
+          "flags": [
+            "--message-style"
+          ],
+          "help": "op-model-c: 'import' calls pssc_message(); 'none' drops the call AND its format string (.rodata is a real budget on this class of part)",
+          "kind": "store",
+          "name": "c_message_style",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--style"
+          ],
+          "help": "op-model-c: the naming/layout policy to generate under, from the pssc.styles entry-point group. 'default' is pssc's own conventions; a house style is one class and one entry point, and tracks upstream C semantics automatically",
+          "kind": "store",
+          "metavar": "NAME",
+          "name": "c_style",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--namespace"
+          ],
+          "help": "cpp-progseq: namespace, and the stem of the import seam (<ns>_import_if) (default: root sans _c). Classes keep their PSS type names",
+          "kind": "store",
+          "metavar": "NAME",
+          "name": "cpp_namespace",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "choices": [
+            "virtual",
+            "template"
+          ],
+          "default": "virtual",
+          "flags": [
+            "--dispatch"
+          ],
+          "help": "cpp-progseq: dispatch model (default: virtual)",
+          "kind": "store",
+          "name": "cpp_dispatch",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "const": false,
+          "default": true,
+          "flags": [
+            "--no-single-header"
+          ],
+          "help": "cpp-progseq: (reserved) split declarations and bodies",
+          "kind": "flag",
+          "name": "cpp_single_header",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--py-module"
+          ],
+          "help": "op-model-py: generated module name (default: the root component's name with a trailing _c stripped)",
+          "kind": "store",
+          "metavar": "NAME",
+          "name": "py_module",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "choices": [
+            "sync",
+            "async"
+          ],
+          "default": "sync",
+          "flags": [
+            "--py-await"
+          ],
+          "help": "op-model-py: API form. `sync` (default) generates plain methods; `async` generates `async def` throughout and requires an async import API to match. Not a style: it changes what the generated model can do (HAVE_EVENT_WAIT)",
+          "kind": "store",
+          "name": "py_await",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--package"
+          ],
+          "help": "sv-progseq: generated package name (default: <root>_pkg)",
+          "kind": "store",
+          "metavar": "NAME",
+          "name": "progseq_package",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "choices": [
+            "named",
+            "folded"
+          ],
+          "default": "named",
+          "flags": [
+            "--sv-reg-fields"
+          ],
+          "help": "sv-progseq: spell a folded masked write as write_field(<FIELD_CONST>, v) ('named', default) or as write_val_masked(<mask>, <val>) ('folded')",
+          "kind": "store",
+          "name": "progseq_reg_fields",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "choices": [
+            "prefixed",
+            "verbatim"
+          ],
+          "default": "prefixed",
+          "flags": [
+            "--sv-enum-items"
+          ],
+          "help": "sv-progseq: name an enum item <ENUM>_<ITEM> ('prefixed', default: `op_e { RD }` is OP_RD) or as written ('verbatim'; two enums' items of one name are refused)",
+          "kind": "store",
+          "name": "progseq_enum_items",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "--with-gen"
+          ],
+          "help": "op-model-sv-vm: also hold op-model-sv's generated implementation, and <root>_root_sel::create, which +pss_impl=vm|native|gen (default gen) steers at run time",
+          "kind": "flag",
+          "name": "sv_vm_with_gen",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "choices": [
+            "none",
+            "repr",
+            "pickle"
+          ],
+          "default": "none",
+          "flags": [
+            "--emit"
+          ],
+          "help": "python target: on-disk artifact to write (none: in-memory only; repr: class-name manifest; pickle: pickled class-name manifest). Default: none.",
+          "kind": "store",
+          "name": "emit",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "const": false,
+          "default": true,
+          "flags": [
+            "--no-rt-pkg"
+          ],
+          "help": "sv target: do not emit the bundled zsp_rt_pkg.sv runtime package",
+          "kind": "flag",
+          "name": "rt_pkg",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "const": false,
+          "default": true,
+          "flags": [
+            "--single-file"
+          ],
+          "help": "sv target: emit one zsp_pkg.sv instead of one file per type",
+          "kind": "flag",
+          "name": "sv_multi_file",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "choices": [
+            "oo_api",
+            "harness"
+          ],
+          "default": "oo_api",
+          "flags": [
+            "--projection"
+          ],
+          "help": "sv target: package shape -- 'oo_api' (export API + factory, default) or 'harness' (standalone zsp_test_top module)",
+          "kind": "store",
+          "name": "sv_projection",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": "zsp_gen_pkg",
+          "flags": [
+            "--package-name"
+          ],
+          "help": "sv target: name of the generated package (default: zsp_gen_pkg)",
+          "kind": "store",
+          "name": "sv_package_name",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "--allow-dpi"
+          ],
+          "help": "sv-pure target: permit the DPI/dv-solve fallback for over-capacity problems instead of refusing them (default: off)",
+          "kind": "flag",
+          "name": "sv_pure_allow_dpi",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        }
+      ],
+      "help": "compile PSS sources to a target",
+      "name": "compile",
+      "path": [
+        "compile"
+      ]
+    },
+    {
+      "args": [
+        {
+          "default": null,
+          "flags": [],
+          "help": "PSS source file(s)",
+          "kind": "store",
+          "name": "sources",
+          "nargs": "+",
+          "positional": true,
+          "required": true,
+          "type": "str"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--dump-ir"
+          ],
+          "help": "write the canonical IR Context as YAML to FILE",
+          "kind": "store",
+          "metavar": "FILE",
+          "name": "dump_ir",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "-q",
+            "--quiet"
+          ],
+          "help": null,
+          "kind": "flag",
+          "name": "quiet",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        }
+      ],
+      "help": "run the front end only; optionally dump IR",
+      "name": "parse",
+      "path": [
+        "parse"
+      ]
+    },
+    {
+      "args": [
+        {
+          "default": null,
+          "flags": [],
+          "help": "PSS file, directory (searched for *.pss), glob, or @filelist; FILE:LINE (the tests spanning that line); or a test-ID glob SUITE::TEST (contains '::'); default: the current directory",
+          "kind": "store",
+          "metavar": "SRC-SPEC",
+          "name": "sources",
+          "nargs": "*",
+          "positional": true,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": null,
+          "flags": [
+            "-k"
+          ],
+          "help": "run only tests whose name matches EXPR (glob or substring)",
+          "kind": "store",
+          "metavar": "EXPR",
+          "name": "k",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": null,
+          "flags": [
+            "-m"
+          ],
+          "help": "run only tests tagged TAG (.tags or @pssunit_pkg::tag); repeat for any of several",
+          "kind": "append",
+          "metavar": "TAG",
+          "name": "tags",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "--lf",
+            "--last-failed"
+          ],
+          "help": "run only the tests that failed last time (.pssunit/lastfailed); all of them if none did",
+          "kind": "flag",
+          "name": "lf",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "--changed"
+          ],
+          "help": "skip the tests that last passed with the same slice (their source and what it reaches by name), options and --seed (.pssunit/results.json, kept by every run once it exists)",
+          "kind": "flag",
+          "name": "changed",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--base"
+          ],
+          "help": "with --changed: run the tests whose slice differs from their slice in the sources at git REV (a test new since REV runs); the result record is not consulted",
+          "kind": "store",
+          "metavar": "REV",
+          "name": "base",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "--watch"
+          ],
+          "help": "run, then run again with --changed each time a source is saved, until Ctrl-C; each round goes to the daemon",
+          "kind": "flag",
+          "name": "watch",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--image"
+          ],
+          "help": "run the tests of image FILE (pssc build --image) instead of compiling sources; positionals are test IDs only",
+          "kind": "store",
+          "metavar": "FILE",
+          "name": "image",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--fixture"
+          ],
+          "help": "run only tests rooted in component NAME",
+          "kind": "store",
+          "metavar": "NAME",
+          "name": "fixture",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--group"
+          ],
+          "help": "run only tests annotated @pssunit_pkg::test{.group=NAME}",
+          "kind": "store",
+          "metavar": "NAME",
+          "name": "group",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "--noskip"
+          ],
+          "help": "run tests annotated .skip=true anyway",
+          "kind": "flag",
+          "name": "noskip",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "--runxfail"
+          ],
+          "help": "report tests annotated .xfail=true by what they actually did",
+          "kind": "flag",
+          "name": "runxfail",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "--collect-only"
+          ],
+          "help": "list the tests that would run; do not run them",
+          "kind": "flag",
+          "name": "collect_only",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "--json"
+          ],
+          "help": "print NDJSON events, one per line (schema pssunit.events/1) instead of the human report; with --collect-only: the catalog as JSON (schema pssunit.catalog/1)",
+          "kind": "flag",
+          "name": "json",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--seed"
+          ],
+          "help": "solver seed; default: random, and always reported",
+          "kind": "store",
+          "name": "seed",
+          "positional": false,
+          "required": false,
+          "type": "int"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--seeds"
+          ],
+          "help": "run every test N times with N seeds (the first is --seed); a failure reports the seed of the run that failed",
+          "kind": "store",
+          "metavar": "N",
+          "name": "seeds",
+          "positional": false,
+          "required": false,
+          "type": "int"
+        },
+        {
+          "default": 1,
+          "flags": [
+            "-j",
+            "--jobs"
+          ],
+          "help": "run the tests in N processes; the results equal -j1's",
+          "kind": "store",
+          "metavar": "N",
+          "name": "jobs",
+          "positional": false,
+          "required": false,
+          "type": "int"
+        },
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "-x",
+            "--exitfirst"
+          ],
+          "help": "stop after the first failure",
+          "kind": "flag",
+          "name": "exitfirst",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "--strict"
+          ],
+          "help": "fail a test that records no checks (it asserted nothing)",
+          "kind": "flag",
+          "name": "strict",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--targets"
+          ],
+          "help": "op-model targets whose gate the code under test must pass before tests run; default: [tool.pssunit].targets, else op-model-c; 'none' gates nothing",
+          "kind": "store",
+          "metavar": "T1,T2",
+          "name": "targets",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "choices": [
+            "py",
+            "c",
+            "gen-py",
+            "gen-sv"
+          ],
+          "default": null,
+          "flags": [
+            "--engine"
+          ],
+          "help": "the engine the tests run on: py (the Python VM), c (the C engine; a test it cannot run yet is an ERROR that says why) or gen-py (the op-model-py generated code, on the fake, checked against a py run: a different bus access FAILs; a test that cannot be exported is SKIPped with the reason) or gen-sv (the op-model-sv generated code under Verilator, served the py run's reads and checked the same way); default: $PSSC_ENGINE, else py",
+          "kind": "store",
+          "name": "engine",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--platform"
+          ],
+          "help": "the platform for every test: fake (a register fake per test), or MOD's @pv.* doubles and a new CLASS() per test, or sim:S to build, hot reload and run the tests in server-mode simulation S; default: [tool.pssunit].platform",
+          "kind": "store",
+          "metavar": "fake|py:MOD[:CLASS]|sim:S",
+          "name": "platform",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--reg-semantics"
+          ],
+          "help": "register field kinds (clear on read, write 1 to clear or set, read-only, ...) from an IP-XACT .xml, a SystemRDL .rdl (needs systemrdl-compiler) or a JSON {register: {field: kind}} table, for the fake and the register checks; a field_access annotation wins over it",
+          "kind": "store",
+          "metavar": "FILE",
+          "name": "reg_semantics",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "const": false,
+          "default": true,
+          "flags": [
+            "--no-debug"
+          ],
+          "help": "lower the release image (no statement markers, calls inlined)",
+          "kind": "flag",
+          "name": "debug",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--cov"
+          ],
+          "help": "write statement, branch and register coverage to PATH: a covsight database (UCIS, with per-test history) if PATH ends in .cdb, else JSON; needs the debug image",
+          "kind": "store",
+          "metavar": "PATH",
+          "name": "cov",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "choices": [
+            "off",
+            "fail",
+            "all"
+          ],
+          "default": "off",
+          "flags": [
+            "--trace"
+          ],
+          "help": "write each test's events (statements, calls, register accesses), with source lines, as NDJSON: 'all' for every test, 'fail' for failing ones; needs the debug image; default: off",
+          "kind": "store",
+          "name": "trace",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--trace-dir"
+          ],
+          "help": "where --trace writes <test-id>.ndjson; default: .pssunit/traces",
+          "kind": "store",
+          "metavar": "DIR",
+          "name": "trace_dir",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--cov-scope"
+          ],
+          "help": "count coverage only in component type COMP, its sub-components and its base and derived types (repeatable); default: the tests' @pssunit_pkg::under_test, else all but tests, mocks and libraries",
+          "kind": "append",
+          "metavar": "COMP",
+          "name": "cov_scope",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": "pssunit-ctrf.json",
+          "flags": [
+            "--ctrf"
+          ],
+          "help": "write a CTRF JSON report to PATH; default: pssunit-ctrf.json",
+          "kind": "store",
+          "metavar": "PATH",
+          "name": "ctrf",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--report"
+          ],
+          "help": "same as --ctrf PATH",
+          "kind": "store",
+          "metavar": "PATH",
+          "name": "ctrf",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--junit"
+          ],
+          "help": "also write a JUnit XML report to PATH",
+          "kind": "store",
+          "metavar": "PATH",
+          "name": "junit",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--no-ctrf"
+          ],
+          "help": "do not write a CTRF report",
+          "kind": "const",
+          "name": "ctrf",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": null
+        },
+        {
+          "const": false,
+          "default": true,
+          "flags": [
+            "--no-doctest"
+          ],
+          "help": "do not run the pss-example blocks of doc comments as tests",
+          "kind": "flag",
+          "name": "doctest",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "--mutate"
+          ],
+          "help": "after a green run, run each mutant of the model (a flipped operator, a constant off by one, a moved offset, a swapped field) on the tests that reach it and list the ones no test kills; -j N runs N mutants at once; exit 1 if any survive",
+          "kind": "flag",
+          "name": "mutate",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--mutate-kinds"
+          ],
+          "help": "with --mutate, only these kinds of mutant: operator, constant, offset, field (default: all)",
+          "kind": "store",
+          "metavar": "K,K",
+          "name": "mutate_kinds",
+          "positional": false,
+          "required": false,
+          "type": "_mutate_kinds"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--mutate-max"
+          ],
+          "help": "with --mutate, run at most N mutants, a sample picked by --seed",
+          "kind": "store",
+          "metavar": "N",
+          "name": "mutate_max",
+          "positional": false,
+          "required": false,
+          "type": "int"
+        },
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "-v",
+            "--verbose"
+          ],
+          "help": "per-test detail (qualified name, seed, timing)",
+          "kind": "flag",
+          "name": "verbose",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "-q",
+            "--quiet"
+          ],
+          "help": "summary line only",
+          "kind": "flag",
+          "name": "quiet",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        }
+      ],
+      "help": "discover and run pssunit tests",
+      "name": "test",
+      "outputs": [
+        {
+          "file": "docs/schemas/pssunit.events-1.json",
+          "format": "ndjson",
+          "schema": "pssunit.events/1",
+          "when": [
+            "--json"
+          ]
+        },
+        {
+          "file": "docs/schemas/pssunit.catalog-1.json",
+          "format": "json",
+          "schema": "pssunit.catalog/1",
+          "when": [
+            "--collect-only",
+            "--json"
+          ]
+        },
+        {
+          "format": "json-file",
+          "schema": "ctrf",
+          "when": [
+            "--report"
+          ]
+        },
+        {
+          "format": "xml-file",
+          "schema": "junit-xml",
+          "when": [
+            "--junit"
+          ]
+        },
+        {
+          "format": "json-file",
+          "schema": "pssunit.coverage/1",
+          "when": [
+            "--cov"
+          ]
+        },
+        {
+          "format": "cdb-file",
+          "schema": "ucis-ncdb",
+          "when": [
+            "--cov"
+          ]
+        },
+        {
+          "format": "ndjson-file",
+          "schema": "zbc-trace/2",
+          "when": [
+            "--trace"
+          ]
+        }
+      ],
+      "path": [
+        "test"
+      ]
+    },
+    {
+      "args": [],
+      "commands": [
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [],
+              "help": "PSS file, directory, glob or @filelist (default: the current directory)",
+              "kind": "store",
+              "metavar": "SRC-SPEC",
+              "name": "sources",
+              "nargs": "*",
+              "positional": true,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--root"
+              ],
+              "help": "the root component",
+              "kind": "store",
+              "metavar": "COMP",
+              "name": "root",
+              "positional": false,
+              "required": true,
+              "type": "str"
+            },
+            {
+              "default": 0,
+              "flags": [
+                "--base"
+              ],
+              "help": "the root register group's address (default 0)",
+              "kind": "store",
+              "metavar": "ADDR",
+              "name": "base",
+              "positional": false,
+              "required": false,
+              "type": "int"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON document (schema pssc.model/1)",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            }
+          ],
+          "help": "components, constructors, operations (with the registers each reads and writes), imports",
+          "name": "api",
+          "outputs": [
+            {
+              "file": "docs/schemas/pssc.model-1.json",
+              "format": "json",
+              "schema": "pssc.model/1",
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "model",
+            "api"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [],
+              "help": "PSS file, directory, glob or @filelist (default: the current directory)",
+              "kind": "store",
+              "metavar": "SRC-SPEC",
+              "name": "sources",
+              "nargs": "*",
+              "positional": true,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--root"
+              ],
+              "help": "the root component",
+              "kind": "store",
+              "metavar": "COMP",
+              "name": "root",
+              "positional": false,
+              "required": true,
+              "type": "str"
+            },
+            {
+              "default": 0,
+              "flags": [
+                "--base"
+              ],
+              "help": "the root register group's address (default 0)",
+              "kind": "store",
+              "metavar": "ADDR",
+              "name": "base",
+              "positional": false,
+              "required": false,
+              "type": "int"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON document (schema pssc.model/1)",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            }
+          ],
+          "help": "every register instance and its address",
+          "name": "regs",
+          "outputs": [
+            {
+              "file": "docs/schemas/pssc.model-1.json",
+              "format": "json",
+              "schema": "pssc.model/1",
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "model",
+            "regs"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [],
+              "help": null,
+              "kind": "store",
+              "metavar": "ADDR|PATH",
+              "name": "what",
+              "positional": true,
+              "required": true,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [],
+              "help": "PSS file, directory, glob or @filelist (default: the current directory)",
+              "kind": "store",
+              "metavar": "SRC-SPEC",
+              "name": "sources",
+              "nargs": "*",
+              "positional": true,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--root"
+              ],
+              "help": "the root component",
+              "kind": "store",
+              "metavar": "COMP",
+              "name": "root",
+              "positional": false,
+              "required": true,
+              "type": "str"
+            },
+            {
+              "default": 0,
+              "flags": [
+                "--base"
+              ],
+              "help": "the root register group's address (default 0)",
+              "kind": "store",
+              "metavar": "ADDR",
+              "name": "base",
+              "positional": false,
+              "required": false,
+              "type": "int"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON document (schema pssc.model/1)",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            }
+          ],
+          "help": "the register at an address or path: its fields and the operations that touch it",
+          "name": "explain",
+          "outputs": [
+            {
+              "file": "docs/schemas/pssc.model-1.json",
+              "format": "json",
+              "schema": "pssc.model/1",
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "model",
+            "explain"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [],
+              "help": "PSS file, directory, glob or @filelist (default: the current directory)",
+              "kind": "store",
+              "metavar": "SRC-SPEC",
+              "name": "sources",
+              "nargs": "*",
+              "positional": true,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON document (schema pssc.model/1)",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            }
+          ],
+          "help": "the pssunit test catalog",
+          "name": "tests",
+          "outputs": [
+            {
+              "file": "docs/schemas/pssunit.catalog-1.json",
+              "format": "json",
+              "schema": "pssunit.catalog/1",
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "model",
+            "tests"
+          ]
+        }
+      ],
+      "help": "query the elaborated model (from the op-model manifest)",
+      "name": "model",
+      "path": [
+        "model"
+      ]
+    },
+    {
+      "args": [
+        {
+          "default": null,
+          "flags": [],
+          "help": "PSS file, directory, glob or @filelist, as for pssc test; default: the current directory",
+          "kind": "store",
+          "metavar": "SRC-SPEC",
+          "name": "sources",
+          "nargs": "*",
+          "positional": true,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--image"
+          ],
+          "help": "the image file to write (e.g. out/model.zbc)",
+          "kind": "store",
+          "metavar": "OUT",
+          "name": "image",
+          "positional": false,
+          "required": true,
+          "type": "str"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--root"
+          ],
+          "help": "the root component (suite or fixture) to build; needed when the sources have several",
+          "kind": "store",
+          "metavar": "COMP",
+          "name": "root",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "--api"
+          ],
+          "help": "give every function under --root an entry, so a generated facade (target op-model-sv-vm) can call it; --root need not hold tests",
+          "kind": "flag",
+          "name": "api",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "default": 0,
+          "flags": [
+            "--generation"
+          ],
+          "help": "the build number recorded in the image (default 0 = unset, so the image is reproducible)",
+          "kind": "store",
+          "metavar": "N",
+          "name": "generation",
+          "positional": false,
+          "required": false,
+          "type": "int"
+        },
+        {
+          "const": false,
+          "default": true,
+          "flags": [
+            "--no-sources"
+          ],
+          "help": "leave the PSS sources out of the image",
+          "kind": "flag",
+          "name": "sources_in_image",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "--native"
+          ],
+          "help": "the image is for the C engine in a simulation, which has no Python: refuse it when the platform's Python doubles (@pv.mock/spy/implements) name a function or import in it, with their locations",
+          "kind": "flag",
+          "name": "native",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--platform"
+          ],
+          "help": "with --native: the Python platform whose doubles to check (default: [tool.pssunit] platform)",
+          "kind": "store",
+          "metavar": "SPEC",
+          "name": "platform",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "--json"
+          ],
+          "help": "print one JSON document (schema pssc.image/1)",
+          "kind": "flag",
+          "name": "json",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        }
+      ],
+      "help": "write a model image (.zbc) a test run or a simulation can load",
+      "name": "build",
+      "outputs": [
+        {
+          "format": "zbc-file",
+          "schema": "zbc-debug",
+          "when": [
+            "--image"
+          ]
+        },
+        {
+          "format": "json",
+          "schema": "pssc.image/1",
+          "when": [
+            "--json"
+          ]
+        }
+      ],
+      "path": [
+        "build"
+      ]
+    },
+    {
+      "args": [],
+      "commands": [
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [
+                "--timeout"
+              ],
+              "help": "wait at most this long for the run to stop (default: 30); then it is left running",
+              "kind": "store",
+              "metavar": "SECONDS",
+              "name": "timeout",
+              "positional": false,
+              "required": false,
+              "type": "float"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON document",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            },
+            {
+              "default": null,
+              "flags": [],
+              "help": "PSS file, directory, glob or @filelist (default: the current directory), and the test's ID (COMP::NAME; globs allowed)",
+              "kind": "store",
+              "metavar": "SRC-SPEC|TEST-ID",
+              "name": "sources",
+              "nargs": "*",
+              "positional": true,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "-k"
+              ],
+              "help": "select the test by name expression instead of ID",
+              "kind": "store",
+              "metavar": "EXPR",
+              "name": "k",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--seed"
+              ],
+              "help": null,
+              "kind": "store",
+              "metavar": "N",
+              "name": "seed",
+              "positional": false,
+              "required": false,
+              "type": "int"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--platform"
+              ],
+              "help": "as `pssc test --platform` (default: the test's)",
+              "kind": "store",
+              "metavar": "SPEC",
+              "name": "platform",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--trace"
+              ],
+              "help": "replay a recorded run: the same as --platform replay:FILE|DIR",
+              "kind": "store",
+              "metavar": "FILE|DIR",
+              "name": "trace",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--reg-semantics"
+              ],
+              "help": "as `pssc test --reg-semantics`",
+              "kind": "store",
+              "metavar": "FILE",
+              "name": "reg_semantics",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            }
+          ],
+          "help": "start a session on one test, stopped before its first instruction",
+          "name": "start",
+          "outputs": [
+            {
+              "file": "docs/schemas/pssunit.stop-1.json",
+              "format": "json",
+              "schema": "pssunit.stop/1",
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "dbg",
+            "start"
+          ]
+        },
+        {
+          "args": [],
+          "commands": [
+            {
+              "args": [
+                {
+                  "default": null,
+                  "flags": [],
+                  "help": null,
+                  "kind": "store",
+                  "metavar": "FILE:LINE",
+                  "name": "where",
+                  "positional": true,
+                  "required": true,
+                  "type": "str"
+                },
+                {
+                  "default": null,
+                  "flags": [
+                    "--condition"
+                  ],
+                  "help": "stop only when EXPR is non-zero",
+                  "kind": "store",
+                  "metavar": "EXPR",
+                  "name": "condition",
+                  "positional": false,
+                  "required": false,
+                  "type": "str"
+                },
+                {
+                  "default": null,
+                  "flags": [
+                    "--hit"
+                  ],
+                  "help": "stop only on these hits",
+                  "kind": "store",
+                  "metavar": "N|>=N|%N",
+                  "name": "hit_condition",
+                  "positional": false,
+                  "required": false,
+                  "type": "str"
+                },
+                {
+                  "default": null,
+                  "flags": [
+                    "--log"
+                  ],
+                  "help": "a logpoint: write TEXT ({expr} interpolated) and go on",
+                  "kind": "store",
+                  "metavar": "TEXT",
+                  "name": "log_message",
+                  "positional": false,
+                  "required": false,
+                  "type": "str"
+                },
+                {
+                  "default": null,
+                  "flags": [
+                    "--session"
+                  ],
+                  "help": "the session (default: the latest)",
+                  "kind": "store",
+                  "metavar": "ID",
+                  "name": "session",
+                  "positional": false,
+                  "required": false,
+                  "type": "str"
+                },
+                {
+                  "const": true,
+                  "default": false,
+                  "flags": [
+                    "--json"
+                  ],
+                  "help": "print one JSON document",
+                  "kind": "flag",
+                  "name": "json",
+                  "nargs": 0,
+                  "positional": false,
+                  "required": false,
+                  "type": "bool"
+                }
+              ],
+              "help": "add a breakpoint at FILE:LINE",
+              "name": "add",
+              "outputs": [
+                {
+                  "format": "json",
+                  "schema": null,
+                  "when": [
+                    "--json"
+                  ]
+                }
+              ],
+              "path": [
+                "dbg",
+                "break",
+                "add"
+              ]
+            },
+            {
+              "args": [
+                {
+                  "default": null,
+                  "flags": [
+                    "--session"
+                  ],
+                  "help": "the session (default: the latest)",
+                  "kind": "store",
+                  "metavar": "ID",
+                  "name": "session",
+                  "positional": false,
+                  "required": false,
+                  "type": "str"
+                },
+                {
+                  "const": true,
+                  "default": false,
+                  "flags": [
+                    "--json"
+                  ],
+                  "help": "print one JSON document",
+                  "kind": "flag",
+                  "name": "json",
+                  "nargs": 0,
+                  "positional": false,
+                  "required": false,
+                  "type": "bool"
+                }
+              ],
+              "help": "the session's breakpoints",
+              "name": "list",
+              "outputs": [
+                {
+                  "format": "json",
+                  "schema": null,
+                  "when": [
+                    "--json"
+                  ]
+                }
+              ],
+              "path": [
+                "dbg",
+                "break",
+                "list"
+              ]
+            }
+          ],
+          "help": "breakpoints",
+          "name": "break",
+          "path": [
+            "dbg",
+            "break"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [
+                "--session"
+              ],
+              "help": "the session (default: the latest)",
+              "kind": "store",
+              "metavar": "ID",
+              "name": "session",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON document",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            },
+            {
+              "default": null,
+              "flags": [],
+              "help": "register or register.field",
+              "kind": "store",
+              "metavar": "PATH",
+              "name": "path",
+              "positional": true,
+              "required": true,
+              "type": "str"
+            },
+            {
+              "choices": [
+                "r",
+                "w",
+                "rw"
+              ],
+              "default": "w",
+              "flags": [
+                "--rw"
+              ],
+              "help": "the accesses that stop (default: w)",
+              "kind": "store",
+              "name": "rw",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--value"
+              ],
+              "help": "only when the value written (or read) is N",
+              "kind": "store",
+              "metavar": "N",
+              "name": "value",
+              "positional": false,
+              "required": false,
+              "type": "int"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--condition"
+              ],
+              "help": null,
+              "kind": "store",
+              "metavar": "EXPR",
+              "name": "condition",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            }
+          ],
+          "help": "stop when a register (or field) is accessed",
+          "name": "watch",
+          "outputs": [
+            {
+              "format": "json",
+              "schema": null,
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "dbg",
+            "watch"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [
+                "--session"
+              ],
+              "help": "the session (default: the latest)",
+              "kind": "store",
+              "metavar": "ID",
+              "name": "session",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--timeout"
+              ],
+              "help": "wait at most this long for the run to stop (default: 30); then it is left running",
+              "kind": "store",
+              "metavar": "SECONDS",
+              "name": "timeout",
+              "positional": false,
+              "required": false,
+              "type": "float"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON document",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            }
+          ],
+          "help": "run to the next stop or the end",
+          "name": "run",
+          "outputs": [
+            {
+              "file": "docs/schemas/pssunit.stop-1.json",
+              "format": "json",
+              "schema": "pssunit.stop/1",
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "dbg",
+            "run"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [
+                "--session"
+              ],
+              "help": "the session (default: the latest)",
+              "kind": "store",
+              "metavar": "ID",
+              "name": "session",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--timeout"
+              ],
+              "help": "wait at most this long for the run to stop (default: 30); then it is left running",
+              "kind": "store",
+              "metavar": "SECONDS",
+              "name": "timeout",
+              "positional": false,
+              "required": false,
+              "type": "float"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON document",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            }
+          ],
+          "help": "the same as run",
+          "name": "continue",
+          "outputs": [
+            {
+              "file": "docs/schemas/pssunit.stop-1.json",
+              "format": "json",
+              "schema": "pssunit.stop/1",
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "dbg",
+            "continue"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [
+                "--session"
+              ],
+              "help": "the session (default: the latest)",
+              "kind": "store",
+              "metavar": "ID",
+              "name": "session",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--timeout"
+              ],
+              "help": "wait at most this long for the run to stop (default: 30); then it is left running",
+              "kind": "store",
+              "metavar": "SECONDS",
+              "name": "timeout",
+              "positional": false,
+              "required": false,
+              "type": "float"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON document",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            }
+          ],
+          "help": "step into the next statement",
+          "name": "step",
+          "outputs": [
+            {
+              "file": "docs/schemas/pssunit.stop-1.json",
+              "format": "json",
+              "schema": "pssunit.stop/1",
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "dbg",
+            "step"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [
+                "--session"
+              ],
+              "help": "the session (default: the latest)",
+              "kind": "store",
+              "metavar": "ID",
+              "name": "session",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--timeout"
+              ],
+              "help": "wait at most this long for the run to stop (default: 30); then it is left running",
+              "kind": "store",
+              "metavar": "SECONDS",
+              "name": "timeout",
+              "positional": false,
+              "required": false,
+              "type": "float"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON document",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            }
+          ],
+          "help": "step over to the next statement",
+          "name": "next",
+          "outputs": [
+            {
+              "file": "docs/schemas/pssunit.stop-1.json",
+              "format": "json",
+              "schema": "pssunit.stop/1",
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "dbg",
+            "next"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [
+                "--session"
+              ],
+              "help": "the session (default: the latest)",
+              "kind": "store",
+              "metavar": "ID",
+              "name": "session",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--timeout"
+              ],
+              "help": "wait at most this long for the run to stop (default: 30); then it is left running",
+              "kind": "store",
+              "metavar": "SECONDS",
+              "name": "timeout",
+              "positional": false,
+              "required": false,
+              "type": "float"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON document",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            }
+          ],
+          "help": "run until the current function returns",
+          "name": "out",
+          "outputs": [
+            {
+              "file": "docs/schemas/pssunit.stop-1.json",
+              "format": "json",
+              "schema": "pssunit.stop/1",
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "dbg",
+            "out"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [
+                "--session"
+              ],
+              "help": "the session (default: the latest)",
+              "kind": "store",
+              "metavar": "ID",
+              "name": "session",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--timeout"
+              ],
+              "help": "wait at most this long for the run to stop (default: 30); then it is left running",
+              "kind": "store",
+              "metavar": "SECONDS",
+              "name": "timeout",
+              "positional": false,
+              "required": false,
+              "type": "float"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON document",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            }
+          ],
+          "help": "step back to the previous statement (Python engine; the run is run again to it)",
+          "name": "back",
+          "outputs": [
+            {
+              "file": "docs/schemas/pssunit.stop-1.json",
+              "format": "json",
+              "schema": "pssunit.stop/1",
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "dbg",
+            "back"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [
+                "--session"
+              ],
+              "help": "the session (default: the latest)",
+              "kind": "store",
+              "metavar": "ID",
+              "name": "session",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--timeout"
+              ],
+              "help": "wait at most this long for the run to stop (default: 30); then it is left running",
+              "kind": "store",
+              "metavar": "SECONDS",
+              "name": "timeout",
+              "positional": false,
+              "required": false,
+              "type": "float"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON document",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--watch"
+              ],
+              "help": "back to the last write of this register or field only (through a watch that is gone afterwards)",
+              "kind": "store",
+              "metavar": "PATH",
+              "name": "watch",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            }
+          ],
+          "help": "reverse-continue: back to the last breakpoint or watch stop before here",
+          "name": "rc",
+          "outputs": [
+            {
+              "file": "docs/schemas/pssunit.stop-1.json",
+              "format": "json",
+              "schema": "pssunit.stop/1",
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "dbg",
+            "rc"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [
+                "--session"
+              ],
+              "help": "the session (default: the latest)",
+              "kind": "store",
+              "metavar": "ID",
+              "name": "session",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON document",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            }
+          ],
+          "help": "ask a running run to stop (the next run command returns the stop)",
+          "name": "pause",
+          "outputs": [
+            {
+              "format": "json",
+              "schema": null,
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "dbg",
+            "pause"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [
+                "--session"
+              ],
+              "help": "the session (default: the latest)",
+              "kind": "store",
+              "metavar": "ID",
+              "name": "session",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON document",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--thread"
+              ],
+              "help": null,
+              "kind": "store",
+              "metavar": "ID",
+              "name": "thread",
+              "positional": false,
+              "required": false,
+              "type": "int"
+            }
+          ],
+          "help": "the stack of the stopped thread",
+          "name": "bt",
+          "outputs": [
+            {
+              "format": "json",
+              "schema": null,
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "dbg",
+            "bt"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [
+                "--session"
+              ],
+              "help": "the session (default: the latest)",
+              "kind": "store",
+              "metavar": "ID",
+              "name": "session",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON document",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--frame"
+              ],
+              "help": "a frame from bt (default: the stopped one)",
+              "kind": "store",
+              "metavar": "ID",
+              "name": "frame",
+              "positional": false,
+              "required": false,
+              "type": "int"
+            }
+          ],
+          "help": "the variables of a frame",
+          "name": "locals",
+          "outputs": [
+            {
+              "format": "json",
+              "schema": null,
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "dbg",
+            "locals"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [
+                "--session"
+              ],
+              "help": "the session (default: the latest)",
+              "kind": "store",
+              "metavar": "ID",
+              "name": "session",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON document",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            },
+            {
+              "default": null,
+              "flags": [],
+              "help": "only registers under this path",
+              "kind": "store",
+              "metavar": "PATH",
+              "name": "path",
+              "nargs": "?",
+              "positional": true,
+              "required": false,
+              "type": "str"
+            }
+          ],
+          "help": "register values (through the back door)",
+          "name": "regs",
+          "outputs": [
+            {
+              "format": "json",
+              "schema": null,
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "dbg",
+            "regs"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [
+                "--session"
+              ],
+              "help": "the session (default: the latest)",
+              "kind": "store",
+              "metavar": "ID",
+              "name": "session",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON document",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            },
+            {
+              "default": 16,
+              "flags": [
+                "-n"
+              ],
+              "help": "how many (default: 16)",
+              "kind": "store",
+              "metavar": "N",
+              "name": "n",
+              "positional": false,
+              "required": false,
+              "type": "int"
+            }
+          ],
+          "help": "the last bus accesses, newest first",
+          "name": "bus",
+          "outputs": [
+            {
+              "format": "json",
+              "schema": null,
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "dbg",
+            "bus"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [
+                "--session"
+              ],
+              "help": "the session (default: the latest)",
+              "kind": "store",
+              "metavar": "ID",
+              "name": "session",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON document",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            },
+            {
+              "default": null,
+              "flags": [],
+              "help": null,
+              "kind": "store",
+              "metavar": "EXPR",
+              "name": "expr",
+              "positional": true,
+              "required": true,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--frame"
+              ],
+              "help": null,
+              "kind": "store",
+              "metavar": "ID",
+              "name": "frame",
+              "positional": false,
+              "required": false,
+              "type": "int"
+            }
+          ],
+          "help": "evaluate a PSS expression where the run stopped",
+          "name": "eval",
+          "outputs": [
+            {
+              "format": "json",
+              "schema": null,
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "dbg",
+            "eval"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [
+                "--session"
+              ],
+              "help": "the session (default: the latest)",
+              "kind": "store",
+              "metavar": "ID",
+              "name": "session",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON document",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            }
+          ],
+          "help": "the run's threads",
+          "name": "threads",
+          "outputs": [
+            {
+              "format": "json",
+              "schema": null,
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "dbg",
+            "threads"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [
+                "--session"
+              ],
+              "help": "the session (default: the latest)",
+              "kind": "store",
+              "metavar": "ID",
+              "name": "session",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON document",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--cancel"
+              ],
+              "help": "end the running call first (refused while one runs)",
+              "kind": "flag",
+              "name": "cancel",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--strict"
+              ],
+              "help": "refuse a change to the component tree",
+              "kind": "flag",
+              "name": "strict",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            }
+          ],
+          "help": "hot reload: lower the session's sources again and make them its next generation (staged until the run ends)",
+          "name": "reload",
+          "outputs": [
+            {
+              "format": "json",
+              "schema": null,
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "dbg",
+            "reload"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [
+                "--session"
+              ],
+              "help": "the session (default: the latest)",
+              "kind": "store",
+              "metavar": "ID",
+              "name": "session",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON document",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            }
+          ],
+          "help": "end the session",
+          "name": "end",
+          "outputs": [
+            {
+              "format": "json",
+              "schema": null,
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "dbg",
+            "end"
+          ]
+        },
+        {
+          "args": [
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON document",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            }
+          ],
+          "help": "the sessions",
+          "name": "list",
+          "outputs": [
+            {
+              "format": "json",
+              "schema": null,
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "dbg",
+            "list"
+          ]
+        }
+      ],
+      "help": "debug one test from the command line (sessions kept by the workspace daemon)",
+      "name": "dbg",
+      "path": [
+        "dbg"
+      ]
+    },
+    {
+      "args": [],
+      "commands": [
+        {
+          "args": [
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON object",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            }
+          ],
+          "help": "list the simulations waiting for work",
+          "name": "list",
+          "outputs": [
+            {
+              "format": "json",
+              "schema": null,
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "sim",
+            "list"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [
+                "--session"
+              ],
+              "help": "the session, by id or name (default: the only one)",
+              "kind": "store",
+              "metavar": "ID",
+              "name": "session",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON object",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            },
+            {
+              "default": null,
+              "flags": [],
+              "help": "test name or glob, as for `+pssunit=` (none: every test)",
+              "kind": "store",
+              "metavar": "SEL",
+              "name": "sel",
+              "nargs": "*",
+              "positional": true,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--timeout"
+              ],
+              "help": "give up waiting after this long (default: wait)",
+              "kind": "store",
+              "metavar": "SECONDS",
+              "name": "timeout",
+              "positional": false,
+              "required": false,
+              "type": "float"
+            }
+          ],
+          "help": "run the selected tests in a simulation and wait for them",
+          "name": "run",
+          "outputs": [
+            {
+              "format": "json",
+              "schema": null,
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "sim",
+            "run"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [
+                "--session"
+              ],
+              "help": "the session, by id or name (default: the only one)",
+              "kind": "store",
+              "metavar": "ID",
+              "name": "session",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON object",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            },
+            {
+              "default": 0,
+              "flags": [
+                "--since"
+              ],
+              "help": "only events numbered above N",
+              "kind": "store",
+              "metavar": "N",
+              "name": "since",
+              "positional": false,
+              "required": false,
+              "type": "int"
+            }
+          ],
+          "help": "show a simulation's events (oldest kept first)",
+          "name": "log",
+          "outputs": [
+            {
+              "format": "json",
+              "schema": null,
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "sim",
+            "log"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [
+                "--session"
+              ],
+              "help": "the session, by id or name (default: the only one)",
+              "kind": "store",
+              "metavar": "ID",
+              "name": "session",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON object",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            },
+            {
+              "default": null,
+              "flags": [],
+              "help": "the image (default: the one the simulation loaded, rebuilt in place)",
+              "kind": "store",
+              "metavar": "IMAGE",
+              "name": "image",
+              "nargs": "?",
+              "positional": true,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--strict"
+              ],
+              "help": "refuse a change to the component tree",
+              "kind": "flag",
+              "name": "strict",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--cancel"
+              ],
+              "help": "end a running call first",
+              "kind": "flag",
+              "name": "cancel",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--timeout"
+              ],
+              "help": "give up waiting after this long (default: 600; the simulation answers once a run ends)",
+              "kind": "store",
+              "metavar": "SECONDS",
+              "name": "timeout",
+              "positional": false,
+              "required": false,
+              "type": "float"
+            }
+          ],
+          "help": "hot reload: make a rebuilt image (`pssc build --image`) the simulation's next generation, between runs",
+          "name": "reload",
+          "outputs": [
+            {
+              "format": "json",
+              "schema": null,
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "sim",
+            "reload"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [
+                "--session"
+              ],
+              "help": "the session, by id or name (default: the only one)",
+              "kind": "store",
+              "metavar": "ID",
+              "name": "session",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON object",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            }
+          ],
+          "help": "debug a simulation: a `pssc dbg` session on its VM (not stopped; set breakpoints, then `pssc dbg continue` waits for a stop)",
+          "name": "attach",
+          "path": [
+            "sim",
+            "attach"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [
+                "--session"
+              ],
+              "help": "the session, by id or name (default: the only one)",
+              "kind": "store",
+              "metavar": "ID",
+              "name": "session",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON object",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--rerun"
+              ],
+              "help": "run the failed test again first (after a `pssc sim reload`, say)",
+              "kind": "flag",
+              "name": "rerun",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            }
+          ],
+          "help": "go on from a test held by `+pssvm_dbg_on_fail` (the simulation is held after it failed; `held` in `pssc sim log`)",
+          "name": "resume",
+          "path": [
+            "sim",
+            "resume"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [
+                "--session"
+              ],
+              "help": "the session, by id or name (default: the only one)",
+              "kind": "store",
+              "metavar": "ID",
+              "name": "session",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON object",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            }
+          ],
+          "help": "end a simulation (its testbench finishes)",
+          "name": "end",
+          "outputs": [
+            {
+              "format": "json",
+              "schema": null,
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "sim",
+            "end"
+          ]
+        }
+      ],
+      "help": "server-mode simulations (`+pssvm_serve`) registered with the workspace daemon",
+      "name": "sim",
+      "path": [
+        "sim"
+      ]
+    },
+    {
+      "args": [],
+      "help": "serve the Debug Adapter Protocol on stdin/stdout (an editor's debug adapter; sessions kept by the workspace daemon)",
+      "name": "dap",
+      "path": [
+        "dap"
+      ]
+    },
+    {
+      "args": [],
+      "commands": [
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [],
+              "help": "a coverage report: pssunit.coverage/1 JSON (pssc test --cov x.json) or a covsight database (--cov x.cdb)",
+              "kind": "store",
+              "metavar": "REPORT",
+              "name": "report",
+              "positional": true,
+              "required": true,
+              "type": "str"
+            },
+            {
+              "choices": [
+                "statement",
+                "arm",
+                "register",
+                "bin"
+              ],
+              "default": null,
+              "flags": [
+                "--kind"
+              ],
+              "help": "only gaps of this kind (repeatable)",
+              "kind": "append",
+              "name": "kind",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "default": 2,
+              "flags": [
+                "--context"
+              ],
+              "help": "source lines shown before and after a gap (default 2)",
+              "kind": "store",
+              "metavar": "N",
+              "name": "context",
+              "positional": false,
+              "required": false,
+              "type": "int"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--source-root"
+              ],
+              "help": "a directory relative source paths are read from (repeatable; then the cwd, then the report's directory)",
+              "kind": "append",
+              "metavar": "DIR",
+              "name": "source_root",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON document (schema pssc.cov-gaps/1)",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            }
+          ],
+          "help": "every statement, branch arm, register and field bin the tests never reached, with source context",
+          "name": "gaps",
+          "outputs": [
+            {
+              "file": "docs/schemas/pssc.cov-gaps-1.json",
+              "format": "json",
+              "schema": "pssc.cov-gaps/1",
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "cov",
+            "gaps"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [],
+              "help": "a coverage report: pssunit.coverage/1 JSON (pssc test --cov x.json) or a covsight database (--cov x.cdb)",
+              "kind": "store",
+              "metavar": "REPORT",
+              "name": "report",
+              "positional": true,
+              "required": true,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--base"
+              ],
+              "help": "the git revision to compare with (a branch, tag or commit)",
+              "kind": "store",
+              "metavar": "REF",
+              "name": "base",
+              "positional": false,
+              "required": true,
+              "type": "str"
+            },
+            {
+              "choices": [
+                "statement",
+                "arm",
+                "register",
+                "bin"
+              ],
+              "default": null,
+              "flags": [
+                "--kind"
+              ],
+              "help": "only gaps of this kind (repeatable)",
+              "kind": "append",
+              "name": "kind",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "default": 2,
+              "flags": [
+                "--context"
+              ],
+              "help": "source lines shown before and after a gap (default 2)",
+              "kind": "store",
+              "metavar": "N",
+              "name": "context",
+              "positional": false,
+              "required": false,
+              "type": "int"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--source-root"
+              ],
+              "help": "a directory relative source paths are read from (repeatable; then the cwd, then the report's directory)",
+              "kind": "append",
+              "metavar": "DIR",
+              "name": "source_root",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON document (schema pssc.cov-diff/1)",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            }
+          ],
+          "help": "the statements and branch arms never reached on lines added or changed since a git revision (the working tree against --base)",
+          "name": "diff",
+          "outputs": [
+            {
+              "file": "docs/schemas/pssc.cov-diff-1.json",
+              "format": "json",
+              "schema": "pssc.cov-diff/1",
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "cov",
+            "diff"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [],
+              "help": "a coverage report: pssunit.coverage/1 JSON (pssc test --cov x.json) or a covsight database (--cov x.cdb)",
+              "kind": "store",
+              "metavar": "REPORT",
+              "name": "report",
+              "positional": true,
+              "required": true,
+              "type": "str"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON document (schema pssc.cov-report/1)",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            }
+          ],
+          "help": "statements, branch arms, registers and field bins hit, in all and per scope and register",
+          "name": "report",
+          "outputs": [
+            {
+              "file": "docs/schemas/pssc.cov-report-1.json",
+              "format": "json",
+              "schema": "pssc.cov-report/1",
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "cov",
+            "report"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [],
+              "help": "a coverage report: pssunit.coverage/1 JSON (pssc test --cov x.json) or a covsight database (--cov x.cdb)",
+              "kind": "store",
+              "metavar": "REPORT",
+              "name": "report",
+              "positional": true,
+              "required": true,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "-o",
+                "--output"
+              ],
+              "help": "the file to write",
+              "kind": "store",
+              "metavar": "FILE",
+              "name": "output",
+              "positional": false,
+              "required": true,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--source-root"
+              ],
+              "help": "a directory relative source paths are read from (repeatable; then the cwd, then the report's directory); a file found there is written relative to the cwd",
+              "kind": "append",
+              "metavar": "DIR",
+              "name": "source_root",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            }
+          ],
+          "help": "statement and branch-arm coverage as an LCOV tracefile (genhtml, editors)",
+          "name": "lcov",
+          "outputs": [
+            {
+              "format": "lcov-file",
+              "schema": "lcov",
+              "when": [
+                "-o"
+              ]
+            }
+          ],
+          "path": [
+            "cov",
+            "lcov"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [],
+              "help": "a coverage report: pssunit.coverage/1 JSON (pssc test --cov x.json) or a covsight database (--cov x.cdb)",
+              "kind": "store",
+              "metavar": "REPORT",
+              "name": "report",
+              "positional": true,
+              "required": true,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "-o",
+                "--output"
+              ],
+              "help": "the file to write",
+              "kind": "store",
+              "metavar": "FILE",
+              "name": "output",
+              "positional": false,
+              "required": true,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--source-root"
+              ],
+              "help": "a directory relative source paths are read from (repeatable; then the cwd, then the report's directory); a file found there is written relative to the cwd",
+              "kind": "append",
+              "metavar": "DIR",
+              "name": "source_root",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            }
+          ],
+          "help": "statement and branch-arm coverage as Cobertura XML (CI coverage views)",
+          "name": "cobertura",
+          "outputs": [
+            {
+              "format": "xml-file",
+              "schema": "cobertura",
+              "when": [
+                "-o"
+              ]
+            }
+          ],
+          "path": [
+            "cov",
+            "cobertura"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [],
+              "help": "a coverage report: pssunit.coverage/1 JSON (pssc test --cov x.json) or a covsight database (--cov x.cdb)",
+              "kind": "store",
+              "metavar": "REPORT",
+              "name": "reports",
+              "nargs": "+",
+              "positional": true,
+              "required": true,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "-o",
+                "--output"
+              ],
+              "help": "the report to write: a covsight database if it ends in .cdb (with each run's tests when every REPORT is a .cdb), else pssunit.coverage/1 JSON",
+              "kind": "store",
+              "metavar": "FILE",
+              "name": "output",
+              "positional": false,
+              "required": true,
+              "type": "str"
+            }
+          ],
+          "help": "sum several coverage reports into one (the runs of a CI matrix, say)",
+          "name": "merge",
+          "outputs": [
+            {
+              "format": "json-file",
+              "schema": "pssunit.coverage/1",
+              "when": [
+                "-o"
+              ]
+            },
+            {
+              "format": "cdb-file",
+              "schema": "ucis-ncdb",
+              "when": [
+                "-o"
+              ]
+            }
+          ],
+          "path": [
+            "cov",
+            "merge"
+          ]
+        }
+      ],
+      "help": "read a coverage report (pssc test --cov)",
+      "name": "cov",
+      "path": [
+        "cov"
+      ]
+    },
+    {
+      "args": [],
+      "commands": [
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [],
+              "help": "a trace file, NDJSON or binary (.pstrace) (pssc test --trace writes .pssunit/traces/<test-id>.ndjson)",
+              "kind": "store",
+              "metavar": "TRACE",
+              "name": "trace",
+              "positional": true,
+              "required": true,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--kind"
+              ],
+              "help": "only events of this kind: stmt, call, return, check, access, branch, ... (repeatable)",
+              "kind": "append",
+              "metavar": "K",
+              "name": "kind",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--coro"
+              ],
+              "help": "only events of coroutine N",
+              "kind": "store",
+              "metavar": "N",
+              "name": "coro",
+              "positional": false,
+              "required": false,
+              "type": "int"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--at"
+              ],
+              "help": "event IDX and its source line, with the lines around it; in a simulation trace also a time with a unit (1.234us): the last event at or before it",
+              "kind": "store",
+              "metavar": "IDX|TIME",
+              "name": "at",
+              "positional": false,
+              "required": false,
+              "type": "_at"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--line"
+              ],
+              "help": "every event that ran line N of FILE (a path or its trailing part)",
+              "kind": "store",
+              "metavar": "FILE:N",
+              "name": "line",
+              "positional": false,
+              "required": false,
+              "type": "_file_line"
+            },
+            {
+              "default": 2,
+              "flags": [
+                "--context"
+              ],
+              "help": "source lines shown before and after --at's line (default 2)",
+              "kind": "store",
+              "metavar": "N",
+              "name": "context",
+              "positional": false,
+              "required": false,
+              "type": "int"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--source-root"
+              ],
+              "help": "a directory relative source paths are read from (repeatable; then the cwd, then the run's directory)",
+              "kind": "append",
+              "metavar": "DIR",
+              "name": "source_root",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--image"
+              ],
+              "help": "the model image (.zbc) the run loaded: source lines of events that have only a src_ref (the C engine's); default: the trace header's 'image', if any",
+              "kind": "store",
+              "metavar": "ZBC",
+              "name": "image",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON document (schema pssc.trace-show/1)",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            }
+          ],
+          "help": "the trace's events, one per line with its source line; or one event's line in context (--at); or the events that ran a line (--line)",
+          "name": "show",
+          "outputs": [
+            {
+              "file": "docs/schemas/pssc.trace-show-1.json",
+              "format": "json",
+              "schema": "pssc.trace-show/1",
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "trace",
+            "show"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [],
+              "help": "a trace file (as for show)",
+              "kind": "store",
+              "metavar": "TRACE",
+              "name": "trace",
+              "positional": true,
+              "required": true,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [],
+              "help": "a register path as the trace names it (ch[1].regs.csr), or one of its fields (ch[1].regs.csr.mode: the last write that changed it)",
+              "kind": "store",
+              "metavar": "REG[.FIELD]",
+              "name": "path",
+              "positional": true,
+              "required": true,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--source-root"
+              ],
+              "help": "a directory relative source paths are read from (repeatable; then the cwd, then the run's directory)",
+              "kind": "append",
+              "metavar": "DIR",
+              "name": "source_root",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--image"
+              ],
+              "help": "the model image (.zbc) the run loaded: source lines of events that have only a src_ref (the C engine's); default: the trace header's 'image', if any",
+              "kind": "store",
+              "metavar": "ZBC",
+              "name": "image",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON document (schema pssc.trace-why/1)",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            }
+          ],
+          "help": "where a register's last written value came from: the write, its statement, and each value it read back to the operation's inputs (needs a --trace all|fail trace of a debug image)",
+          "name": "why",
+          "outputs": [
+            {
+              "file": "docs/schemas/pssc.trace-why-1.json",
+              "format": "json",
+              "schema": "pssc.trace-why/1",
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "trace",
+            "why"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [],
+              "help": "a trace file (as for show)",
+              "kind": "store",
+              "metavar": "TRACE",
+              "name": "trace",
+              "positional": true,
+              "required": true,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--reg"
+              ],
+              "help": "a register path as the trace names it (ch[1].regs.csr)",
+              "kind": "store",
+              "metavar": "REG",
+              "name": "reg",
+              "positional": false,
+              "required": true,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--source-root"
+              ],
+              "help": "a directory relative source paths are read from (repeatable; then the cwd, then the run's directory)",
+              "kind": "append",
+              "metavar": "DIR",
+              "name": "source_root",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--image"
+              ],
+              "help": "the model image (.zbc) the run loaded: source lines of events that have only a src_ref (the C engine's); default: the trace header's 'image', if any",
+              "kind": "store",
+              "metavar": "ZBC",
+              "name": "image",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON document (schema pssc.trace-slice/1)",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            }
+          ],
+          "help": "every access to a register, in trace order, each with the statement that made it",
+          "name": "slice",
+          "outputs": [
+            {
+              "file": "docs/schemas/pssc.trace-slice-1.json",
+              "format": "json",
+              "schema": "pssc.trace-slice/1",
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "trace",
+            "slice"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [],
+              "help": "a trace file (as for show)",
+              "kind": "store",
+              "metavar": "A",
+              "name": "trace",
+              "positional": true,
+              "required": true,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [],
+              "help": "the trace to compare it with",
+              "kind": "store",
+              "metavar": "B",
+              "name": "other",
+              "positional": true,
+              "required": true,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--source-root"
+              ],
+              "help": "a directory relative source paths are read from (repeatable; then the cwd, then the run's directory)",
+              "kind": "append",
+              "metavar": "DIR",
+              "name": "source_root",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--image"
+              ],
+              "help": "the model image (.zbc) the run loaded: source lines of events that have only a src_ref (the C engine's); default: the trace header's 'image', if any",
+              "kind": "store",
+              "metavar": "ZBC",
+              "name": "image",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON document (schema pssc.trace-diff/1)",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            }
+          ],
+          "help": "the first bus access or import where two runs' traces differ (exit 1 when they do)",
+          "name": "diff",
+          "outputs": [
+            {
+              "file": "docs/schemas/pssc.trace-diff-1.json",
+              "format": "json",
+              "schema": "pssc.trace-diff/1",
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "trace",
+            "diff"
+          ]
+        }
+      ],
+      "help": "read a test trace (pssc test --trace)",
+      "name": "trace",
+      "path": [
+        "trace"
+      ]
+    },
+    {
+      "args": [
+        {
+          "choices": [
+            "start",
+            "status",
+            "stop"
+          ],
+          "default": null,
+          "flags": [],
+          "help": null,
+          "kind": "store",
+          "name": "action",
+          "positional": true,
+          "required": true,
+          "type": "str"
+        },
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "--json"
+          ],
+          "help": "print one JSON object",
+          "kind": "flag",
+          "name": "json",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        }
+      ],
+      "help": "the workspace daemon (pssd) that serves `pssc test` and `pssc model`",
+      "name": "daemon",
+      "outputs": [
+        {
+          "format": "json",
+          "schema": null,
+          "when": [
+            "--json"
+          ]
+        }
+      ],
+      "path": [
+        "daemon"
+      ]
+    },
+    {
+      "args": [
+        {
+          "default": null,
+          "flags": [],
+          "help": "the command to describe (default: all)",
+          "kind": "store",
+          "metavar": "COMMAND",
+          "name": "topic",
+          "nargs": "*",
+          "positional": true,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "--json"
+          ],
+          "help": "print one JSON document (schema pssc.help/1)",
+          "kind": "flag",
+          "name": "json",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "--rst"
+          ],
+          "help": "print the CLI reference page (docs/cli-reference.rst)",
+          "kind": "flag",
+          "name": "rst",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        }
+      ],
+      "help": "describe the commands (--json: every command, its arguments and output schemas)",
+      "name": "help",
+      "outputs": [
+        {
+          "file": "docs/schemas/pssc.help-1.json",
+          "format": "json",
+          "schema": "pssc.help/1",
+          "when": [
+            "--json"
+          ]
+        }
+      ],
+      "path": [
+        "help"
+      ]
+    },
+    {
+      "args": [
+        {
+          "const": "",
+          "default": null,
+          "flags": [
+            "--overrides"
+          ],
+          "help": "print TARGET's published override surface -- the methods a mid-weight extension may subclass, and what each promises. With no TARGET, every target that publishes one",
+          "kind": "store",
+          "metavar": "TARGET",
+          "name": "overrides",
+          "nargs": "?",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        }
+      ],
+      "help": "list available targets",
+      "name": "targets",
+      "path": [
+        "targets"
+      ]
+    },
+    {
+      "args": [
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "--file"
+          ],
+          "help": "print the path to pssc_reg_pkg.sv instead of its directory",
+          "kind": "flag",
+          "name": "file",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        }
+      ],
+      "help": "print the path to the bundled SV core package (pssc_reg_pkg)",
+      "name": "sv-core-path",
+      "path": [
+        "sv-core-path"
+      ]
+    },
+    {
+      "args": [
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "--file"
+          ],
+          "help": "print the path to pssvm_pkg.sv instead of its directory",
+          "kind": "flag",
+          "name": "file",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "--py"
+          ],
+          "help": "print the PYTHONPATH the simulation needs for the pyvm engine (pssvm_hif_pkg over pyhdl-if: pssc and pssvm_dpi_shim)",
+          "kind": "flag",
+          "name": "py",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "--lib"
+          ],
+          "help": "print the path to the C engine's shared library (built on first use) that a simulation links for the native engine (+define+PSSVM_DPI, class pssvm_engine_dpi)",
+          "kind": "flag",
+          "name": "lib",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        }
+      ],
+      "help": "print the directory of the bundled SV engine package (pssvm_pkg), which runs a `pssc build --image` image in a simulation",
+      "name": "sv-pssvm-path",
+      "path": [
+        "sv-pssvm-path"
+      ]
+    },
+    {
+      "args": [
+        {
+          "const": "pssc_mem.h",
+          "default": null,
+          "flags": [
+            "--file"
+          ],
+          "help": "print the path to a specific header (default: pssc_mem.h)",
+          "kind": "store",
+          "metavar": "NAME",
+          "name": "file",
+          "nargs": "?",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        }
+      ],
+      "help": "print the directory of the bundled C core seam headers (pssc_mem*.h)",
+      "name": "c-core-path",
+      "path": [
+        "c-core-path"
+      ]
+    },
+    {
+      "args": [
+        {
+          "const": "pssc_reg.hpp",
+          "default": null,
+          "flags": [
+            "--file"
+          ],
+          "help": "print the path to a specific header (default: pssc_reg.hpp)",
+          "kind": "store",
+          "metavar": "NAME",
+          "name": "file",
+          "nargs": "?",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        }
+      ],
+      "help": "print the directory of the bundled C++ core header (pssc_reg.hpp)",
+      "name": "cpp-core-path",
+      "path": [
+        "cpp-core-path"
+      ]
+    }
+  ],
+  "prog": "pssc",
+  "schema": "pssc.help/1",
+  "version": "0.3.0"
+}

@@ -9,6 +9,7 @@ Stimulus, Accellera 3.1) models:
 | `pss-coding-guidelines` | coding style and file-organization rules for PSS source |
 | `pss-operation-model-create` | derive a PSS operation model from a spec, RTL or testbench |
 | `pss-register-model-create` | derive a PSS register model from a spec, register tables or IP-XACT |
+| `pssunit` | write, run and debug pssunit tests with `pssc test`; coverage gaps, trace triage, mutation testing |
 
 ## Installation
 

@@ -20,6 +20,7 @@ EXPECTED = {
     "pss-language-ref",
     "pss-operation-model-create",
     "pss-register-model-create",
+    "pssunit",
 }
 
 
