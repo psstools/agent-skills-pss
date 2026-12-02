@@ -131,9 +131,9 @@
           "flags": [
             "--export-action"
           ],
-          "help": "action to expose as an export entry point (repeatable; default: the auto-detected single root action)",
+          "help": "action to expose as an export entry point (repeatable; default: the auto-detected single root action). A qualified name or a unique ::-aligned suffix of one, or a glob over qualified names: * matches within one :: segment, ** across segments (dma_c::*, *::xfer_*, dma_pkg::**); abstract matches are skipped",
           "kind": "append",
-          "metavar": "NAME",
+          "metavar": "PATTERN",
           "name": "export_actions",
           "positional": false,
           "required": false,
@@ -666,7 +666,7 @@
           "flags": [
             "--with-gen"
           ],
-          "help": "op-model-sv-vm: also hold op-model-sv's generated implementation, and <root>_root_sel::create, which +pss_impl=vm|native|gen (default gen) steers at run time",
+          "help": "op-model-sv-vm: also hold op-model-sv's generated implementation, and <root>_root_sel::create, which +pssvm.impl=vm|gen (default gen) steers at run time",
           "kind": "flag",
           "name": "sv_vm_with_gen",
           "nargs": 0,
@@ -1089,6 +1089,20 @@
           "type": "str"
         },
         {
+          "default": null,
+          "flags": [
+            "--pssunit-lib"
+          ],
+          "help": "the pssunit library's files, in order (a cfg file, pssunit_pkg.pss, pssunit_mock_pkg.pss), in place of the bundled pssunit_pkg; default: [tool.pssunit].library, else a pssunit_pkg given among the sources, else the bundled one. It takes every word after it: give the sources first",
+          "kind": "store",
+          "metavar": "FILE",
+          "name": "pssunit_lib",
+          "nargs": "+",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
           "choices": [
             "py",
             "c",
@@ -1185,6 +1199,46 @@
           "kind": "store",
           "metavar": "DIR",
           "name": "trace_dir",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--plan-out"
+          ],
+          "help": "write each test's realised plan (the actions that ran, their values, flow objects, resource claims, order and each select/if/repeat outcome) to DIR/<test-id>.plan.json; --engine py only",
+          "kind": "store",
+          "metavar": "DIR",
+          "name": "plan_out",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "--reduce"
+          ],
+          "help": "reduce a failing test to the fewest actions that still fail the same way (the others still planned, with no effects), with the same seed; writes .pssunit/reduce/<test-id>.json; --engine py only",
+          "kind": "flag",
+          "name": "reduce",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--drop"
+          ],
+          "help": "run the actions with these stim ids (comma separated, or a --reduce file's 'dropped') with no effects; --engine py only",
+          "kind": "store",
+          "metavar": "FILE|IDS",
+          "name": "drop",
           "positional": false,
           "required": false,
           "type": "str"
@@ -1397,6 +1451,108 @@
       ],
       "path": [
         "test"
+      ]
+    },
+    {
+      "args": [
+        {
+          "default": null,
+          "flags": [],
+          "help": "PSS source file(s)",
+          "kind": "store",
+          "name": "sources",
+          "nargs": "+",
+          "positional": true,
+          "required": true,
+          "type": "str"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--root"
+          ],
+          "help": "the root component and the action to run",
+          "kind": "store",
+          "metavar": "COMP::ACTION",
+          "name": "root",
+          "positional": false,
+          "required": true,
+          "type": "str"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--seed"
+          ],
+          "help": "solver seed; default random, and always reported",
+          "kind": "store",
+          "metavar": "N",
+          "name": "seed",
+          "positional": false,
+          "required": false,
+          "type": "int"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--platform"
+          ],
+          "help": "fake, py:<module>[:<Class>] or replay:<trace> (as pssc test); default [tool.pssunit].platform, else pssc test's default platform",
+          "kind": "store",
+          "metavar": "SPEC",
+          "name": "platform",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "const": false,
+          "default": true,
+          "flags": [
+            "--no-debug"
+          ],
+          "help": "run the release image (default: the debug image)",
+          "kind": "flag",
+          "name": "debug",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--cov"
+          ],
+          "help": "write the run's statement, branch, register and covergroup coverage to PATH, as pssc test --cov: a covsight database (UCIS) if PATH ends in .cdb, else JSON; needs the debug image",
+          "kind": "store",
+          "metavar": "PATH",
+          "name": "cov",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        }
+      ],
+      "help": "run one root action once, with a seed",
+      "name": "run",
+      "outputs": [
+        {
+          "format": "json-file",
+          "schema": "pssunit.coverage/1",
+          "when": [
+            "--cov"
+          ]
+        },
+        {
+          "format": "cdb-file",
+          "schema": "ucis-ncdb",
+          "when": [
+            "--cov"
+          ]
+        }
+      ],
+      "path": [
+        "run"
       ]
     },
     {
@@ -1714,8 +1870,8 @@
           "flags": [
             "--root"
           ],
-          "help": "the root component (suite or fixture) to build; needed when the sources have several",
-          "kind": "store",
+          "help": "a root candidate (suite or fixture) to build (repeatable; a glob as for --export-action selects several): the first is the image's root, and each other one's image is nested in it, chosen at run time (see pssc image ls); needed when the sources have several",
+          "kind": "append",
           "metavar": "COMP",
           "name": "root",
           "positional": false,
@@ -1735,6 +1891,19 @@
           "positional": false,
           "required": false,
           "type": "bool"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--export-action"
+          ],
+          "help": "export the actions PATTERN names, beside the PSS export statements' (repeatable): a qualified name or a unique ::-aligned suffix of one, or a glob (* within one :: segment, ** across: dma_c::*, *::xfer_*, '*'). A pattern must match something; an abstract match, or one not under a --root, is skipped and reported; a name is resolved among the actions under the roots. Every action keeps its entry; the exported ones are flagged (see pssc image ls)",
+          "kind": "append",
+          "metavar": "PATTERN",
+          "name": "export_actions",
+          "positional": false,
+          "required": false,
+          "type": "str"
         },
         {
           "default": 0,
@@ -1825,6 +1994,61 @@
       ],
       "path": [
         "build"
+      ]
+    },
+    {
+      "args": [],
+      "commands": [
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [],
+              "help": "the .zbc image",
+              "kind": "store",
+              "metavar": "IMAGE",
+              "name": "image",
+              "positional": true,
+              "required": true,
+              "type": "str"
+            },
+            {
+              "const": true,
+              "default": false,
+              "flags": [
+                "--json"
+              ],
+              "help": "print one JSON document (schema pssc.image-catalog/1)",
+              "kind": "flag",
+              "name": "json",
+              "nargs": 0,
+              "positional": false,
+              "required": false,
+              "type": "bool"
+            }
+          ],
+          "help": "the image's catalog: its roots (API hash, constructor) and exported actions (roots, fixed parameters), from the image alone",
+          "name": "ls",
+          "outputs": [
+            {
+              "file": "docs/schemas/pssc.image-catalog-1.json",
+              "format": "json",
+              "schema": "pssc.image-catalog/1",
+              "when": [
+                "--json"
+              ]
+            }
+          ],
+          "path": [
+            "image",
+            "ls"
+          ]
+        }
+      ],
+      "help": "inspect a model image (.zbc) written by pssc build --image",
+      "name": "image",
+      "path": [
+        "image"
       ]
     },
     {
@@ -3267,7 +3491,7 @@
             {
               "default": null,
               "flags": [],
-              "help": "test name or glob, as for `+pssunit=` (none: every test)",
+              "help": "test name or glob, as for `+pssunit.tests=` (none: every test)",
               "kind": "store",
               "metavar": "SEL",
               "name": "sel",
@@ -3545,7 +3769,7 @@
               "type": "bool"
             }
           ],
-          "help": "go on from a test held by `+pssvm_dbg_on_fail` (the simulation is held after it failed; `held` in `pssc sim log`)",
+          "help": "go on from a test held by `+pssvm.dbg_on_fail=1` (the simulation is held after it failed; `held` in `pssc sim log`)",
           "name": "resume",
           "path": [
             "sim",
@@ -3599,7 +3823,7 @@
           ]
         }
       ],
-      "help": "server-mode simulations (`+pssvm_serve`) registered with the workspace daemon",
+      "help": "server-mode simulations (`+pssvm.serve=1`) registered with the workspace daemon",
       "name": "sim",
       "path": [
         "sim"
@@ -3634,7 +3858,8 @@
                 "statement",
                 "arm",
                 "register",
-                "bin"
+                "bin",
+                "cgbin"
               ],
               "default": null,
               "flags": [
@@ -3688,7 +3913,7 @@
               "type": "bool"
             }
           ],
-          "help": "every statement, branch arm, register and field bin the tests never reached, with source context",
+          "help": "every statement, branch arm, register, field bin and covergroup bin the tests never reached, with source context",
           "name": "gaps",
           "outputs": [
             {
@@ -3736,7 +3961,8 @@
                 "statement",
                 "arm",
                 "register",
-                "bin"
+                "bin",
+                "cgbin"
               ],
               "default": null,
               "flags": [
@@ -4016,6 +4242,55 @@
           "path": [
             "cov",
             "merge"
+          ]
+        },
+        {
+          "args": [
+            {
+              "default": null,
+              "flags": [],
+              "help": "a trace file (NDJSON or binary), or a directory of them",
+              "kind": "store",
+              "metavar": "TRACE",
+              "name": "traces",
+              "nargs": "+",
+              "positional": true,
+              "required": true,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "--image"
+              ],
+              "help": "the .zbc the runs ran: adds the points they never reached, with source lines, and its registers",
+              "kind": "store",
+              "metavar": "IMAGE",
+              "name": "image",
+              "positional": false,
+              "required": false,
+              "type": "str"
+            },
+            {
+              "default": null,
+              "flags": [
+                "-o",
+                "--output"
+              ],
+              "help": "the report to write: a covsight database with a test per trace if it ends in .cdb, else pssunit.coverage/1 JSON",
+              "kind": "store",
+              "metavar": "FILE",
+              "name": "output",
+              "positional": false,
+              "required": true,
+              "type": "str"
+            }
+          ],
+          "help": "the statement, branch-arm and register coverage of recorded runs (a simulation's +pssvm.trace=DIR files, the C engine's trace=), to merge with a standalone run's",
+          "name": "from-trace",
+          "path": [
+            "cov",
+            "from-trace"
           ]
         }
       ],
@@ -4589,12 +4864,43 @@
           "type": "bool"
         },
         {
+          "choices": [
+            "py",
+            "c"
+          ],
+          "default": null,
+          "flags": [
+            "--rt-bc"
+          ],
+          "help": "print the path to the zsp_rt_bc_pkg.sv variant to compile: py (pyvm over pyhdl-if) or c (the C engine over DPI-C); the one compiled chooses the interpreter",
+          "kind": "store",
+          "metavar": "IMPL",
+          "name": "rt_bc",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "const": true,
+          "default": false,
+          "flags": [
+            "--rt-bc-incdir"
+          ],
+          "help": "print the directory to put on +incdir for either zsp_rt_bc_pkg.sv variant (zsp_rt_bc_common.svh and friends)",
+          "kind": "flag",
+          "name": "rt_bc_incdir",
+          "nargs": 0,
+          "positional": false,
+          "required": false,
+          "type": "bool"
+        },
+        {
           "const": true,
           "default": false,
           "flags": [
             "--py"
           ],
-          "help": "print the PYTHONPATH the simulation needs for the pyvm engine (pssvm_hif_pkg over pyhdl-if: pssc and pssvm_dpi_shim)",
+          "help": "print the PYTHONPATH the simulation needs for the pyvm engine (zsp_rt_bc_pkg's py variant over pyhdl-if: pssc and pssvm_dpi_shim)",
           "kind": "flag",
           "name": "py",
           "nargs": 0,
@@ -4608,7 +4914,7 @@
           "flags": [
             "--lib"
           ],
-          "help": "print the path to the C engine's shared library (built on first use) that a simulation links for the native engine (+define+PSSVM_DPI, class pssvm_engine_dpi)",
+          "help": "print the path to the C engine's shared library (built on first use) that a simulation links for zsp_rt_bc_pkg's c variant; it links dv-solve when installed, so actions can randomize",
           "kind": "flag",
           "name": "lib",
           "nargs": 0,
@@ -4617,10 +4923,105 @@
           "type": "bool"
         }
       ],
-      "help": "print the directory of the bundled SV engine package (pssvm_pkg), which runs a `pssc build --image` image in a simulation",
+      "help": "print the directory of pssvm_pkg.sv (the PSS face of the SV runtime that runs a `pssc build --image` image in a simulation), pssvm_uvm_pkg.sv and the generic bench tb/",
       "name": "sv-pssvm-path",
       "path": [
         "sv-pssvm-path"
+      ]
+    },
+    {
+      "args": [
+        {
+          "default": null,
+          "flags": [],
+          "help": "the .zbc image",
+          "kind": "store",
+          "name": "image",
+          "positional": true,
+          "required": true,
+          "type": "str"
+        },
+        {
+          "default": null,
+          "flags": [
+            "-o",
+            "--output"
+          ],
+          "help": "write the package here (default: stdout)",
+          "kind": "store",
+          "metavar": "FILE",
+          "name": "output",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "default": null,
+          "flags": [
+            "--package"
+          ],
+          "help": "the package name (default: <first root>_rt_pkg)",
+          "kind": "store",
+          "metavar": "NAME",
+          "name": "package",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        }
+      ],
+      "help": "write the typed SV package of a `pssc build --image` image, from the image alone: per root candidate T, T_imp_if (the imports), T_imp_base, T_exp_if (the exported actions and exported global functions) and T_rt::create(pssvm_if, imp, ctor args)",
+      "name": "sv-api",
+      "path": [
+        "sv-api"
+      ]
+    },
+    {
+      "args": [
+        {
+          "default": null,
+          "flags": [],
+          "help": "the .zbc image",
+          "kind": "store",
+          "name": "image",
+          "positional": true,
+          "required": true,
+          "type": "str"
+        },
+        {
+          "default": null,
+          "flags": [
+            "-o",
+            "--output"
+          ],
+          "help": "write the module here (default: stdout)",
+          "kind": "store",
+          "metavar": "FILE",
+          "name": "output",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        },
+        {
+          "choices": [
+            "sync",
+            "async"
+          ],
+          "default": "sync",
+          "flags": [
+            "--py-await"
+          ],
+          "help": "type the async host (pssvm.load(..., await_style='async')) (default: sync)",
+          "kind": "store",
+          "name": "py_await",
+          "positional": false,
+          "required": false,
+          "type": "str"
+        }
+      ],
+      "help": "write a typing-only Python module for a `pssc build --image` image, from the image alone: per root candidate T, <T>ImportApi and <T> Protocols, its enums and create_<t>(vm, imp, ctor args). pssc.pssvm runs the image without it",
+      "name": "py-api",
+      "path": [
+        "py-api"
       ]
     },
     {
@@ -4674,5 +5075,5 @@
   ],
   "prog": "pssc",
   "schema": "pssc.help/1",
-  "version": "0.3.0"
+  "version": "0.4.1"
 }

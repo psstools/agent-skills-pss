@@ -2,19 +2,22 @@
 
 # `pssc` command reference
 
-Generated from `pssc help --json` (schema `pssc.help/1`, pssc 0.3.0). The JSON snapshot next to this file is the source; regenerate both rather than editing this page. On a live install, `pssc help --json` is the authority.
+Generated from `pssc help --json` (schema `pssc.help/1`, pssc 0.4.1). The JSON snapshot next to this file is the source; regenerate both rather than editing this page. On a live install, `pssc help --json` is the authority.
 
 ## Commands
 
 - [`compile`](#pssc-compile) -- compile PSS sources to a target
 - [`parse`](#pssc-parse) -- run the front end only; optionally dump IR
 - [`test`](#pssc-test) -- discover and run pssunit tests
+- [`run`](#pssc-run) -- run one root action once, with a seed
 - [`model`](#pssc-model) -- query the elaborated model (from the op-model manifest)
   - [`model api`](#pssc-model-api) -- components, constructors, operations (with the registers each reads and writes), imports
   - [`model regs`](#pssc-model-regs) -- every register instance and its address
   - [`model explain`](#pssc-model-explain) -- the register at an address or path: its fields and the operations that touch it
   - [`model tests`](#pssc-model-tests) -- the pssunit test catalog
 - [`build`](#pssc-build) -- write a model image (.zbc) a test run or a simulation can load
+- [`image`](#pssc-image) -- inspect a model image (.zbc) written by pssc build --image
+  - [`image ls`](#pssc-image-ls) -- the image's catalog: its roots (API hash, constructor) and exported actions (roots, fixed parameters), from the image alone
 - [`dbg`](#pssc-dbg) -- debug one test from the command line (sessions kept by the workspace daemon)
   - [`dbg start`](#pssc-dbg-start) -- start a session on one test, stopped before its first instruction
   - [`dbg break`](#pssc-dbg-break) -- breakpoints
@@ -38,22 +41,23 @@ Generated from `pssc help --json` (schema `pssc.help/1`, pssc 0.3.0). The JSON s
   - [`dbg reload`](#pssc-dbg-reload) -- hot reload: lower the session's sources again and make them its next generation (staged until the run ends)
   - [`dbg end`](#pssc-dbg-end) -- end the session
   - [`dbg list`](#pssc-dbg-list) -- the sessions
-- [`sim`](#pssc-sim) -- server-mode simulations (`+pssvm_serve`) registered with the workspace daemon
+- [`sim`](#pssc-sim) -- server-mode simulations (`+pssvm.serve=1`) registered with the workspace daemon
   - [`sim list`](#pssc-sim-list) -- list the simulations waiting for work
   - [`sim run`](#pssc-sim-run) -- run the selected tests in a simulation and wait for them
   - [`sim log`](#pssc-sim-log) -- show a simulation's events (oldest kept first)
   - [`sim reload`](#pssc-sim-reload) -- hot reload: make a rebuilt image (`pssc build --image`) the simulation's next generation, between runs
   - [`sim attach`](#pssc-sim-attach) -- debug a simulation: a `pssc dbg` session on its VM (not stopped; set breakpoints, then `pssc dbg continue` waits for a stop)
-  - [`sim resume`](#pssc-sim-resume) -- go on from a test held by `+pssvm_dbg_on_fail` (the simulation is held after it failed; `held` in `pssc sim log`)
+  - [`sim resume`](#pssc-sim-resume) -- go on from a test held by `+pssvm.dbg_on_fail=1` (the simulation is held after it failed; `held` in `pssc sim log`)
   - [`sim end`](#pssc-sim-end) -- end a simulation (its testbench finishes)
 - [`dap`](#pssc-dap) -- serve the Debug Adapter Protocol on stdin/stdout (an editor's debug adapter; sessions kept by the workspace daemon)
 - [`cov`](#pssc-cov) -- read a coverage report (pssc test --cov)
-  - [`cov gaps`](#pssc-cov-gaps) -- every statement, branch arm, register and field bin the tests never reached, with source context
+  - [`cov gaps`](#pssc-cov-gaps) -- every statement, branch arm, register, field bin and covergroup bin the tests never reached, with source context
   - [`cov diff`](#pssc-cov-diff) -- the statements and branch arms never reached on lines added or changed since a git revision (the working tree against --base)
   - [`cov report`](#pssc-cov-report) -- statements, branch arms, registers and field bins hit, in all and per scope and register
   - [`cov lcov`](#pssc-cov-lcov) -- statement and branch-arm coverage as an LCOV tracefile (genhtml, editors)
   - [`cov cobertura`](#pssc-cov-cobertura) -- statement and branch-arm coverage as Cobertura XML (CI coverage views)
   - [`cov merge`](#pssc-cov-merge) -- sum several coverage reports into one (the runs of a CI matrix, say)
+  - [`cov from-trace`](#pssc-cov-from-trace) -- the statement, branch-arm and register coverage of recorded runs (a simulation's +pssvm.trace=DIR files, the C engine's trace=), to merge with a standalone run's
 - [`trace`](#pssc-trace) -- read a test trace (pssc test --trace)
   - [`trace show`](#pssc-trace-show) -- the trace's events, one per line with its source line; or one event's line in context (--at); or the events that ran a line (--line)
   - [`trace why`](#pssc-trace-why) -- where a register's last written value came from: the write, its statement, and each value it read back to the operation's inputs (needs a --trace all\|fail trace of a debug image)
@@ -63,7 +67,9 @@ Generated from `pssc help --json` (schema `pssc.help/1`, pssc 0.3.0). The JSON s
 - [`help`](#pssc-help) -- describe the commands (--json: every command, its arguments and output schemas)
 - [`targets`](#pssc-targets) -- list available targets
 - [`sv-core-path`](#pssc-sv-core-path) -- print the path to the bundled SV core package (pssc_reg_pkg)
-- [`sv-pssvm-path`](#pssc-sv-pssvm-path) -- print the directory of the bundled SV engine package (pssvm_pkg), which runs a `pssc build --image` image in a simulation
+- [`sv-pssvm-path`](#pssc-sv-pssvm-path) -- print the directory of pssvm_pkg.sv (the PSS face of the SV runtime that runs a `pssc build --image` image in a simulation), pssvm_uvm_pkg.sv and the generic bench tb/
+- [`sv-api`](#pssc-sv-api) -- write the typed SV package of a `pssc build --image` image, from the image alone: per root candidate T, T_imp_if (the imports), T_imp_base, T_exp_if (the exported actions and exported global functions) and T_rt::create(pssvm_if, imp, ctor args)
+- [`py-api`](#pssc-py-api) -- write a typing-only Python module for a `pssc build --image` image, from the image alone: per root candidate T, <T>ImportApi and <T> Protocols, its enums and create_<t>(vm, imp, ctor args). pssc.pssvm runs the image without it
 - [`c-core-path`](#pssc-c-core-path) -- print the directory of the bundled C core seam headers (pssc_mem*.h)
 - [`cpp-core-path`](#pssc-cpp-core-path) -- print the directory of the bundled C++ core header (pssc_reg.hpp)
 
@@ -89,7 +95,7 @@ pssc compile SOURCES [SOURCES ...] [options]
 | `--reg-rmw` | `{native,expand}` | `native` | lowering for masked register writes: 'native' emits write_val_masked; 'expand' emits read_val + write_val, for a backend with no read-modify-write primitive; default: native |
 | `--no-comments` |  |  | do not carry PSS comments into the generated code |
 | `--keep-detached-comments` |  |  | also carry the comments a blank line detaches from a statement in a function or exec body; file-scope and declaration comments stay dropped |
-| `--export-action` | `NAME` |  | action to expose as an export entry point (repeatable; default: the auto-detected single root action) |
+| `--export-action` | `PATTERN` |  | action to expose as an export entry point (repeatable; default: the auto-detected single root action). A qualified name or a unique ::-aligned suffix of one, or a glob over qualified names: * matches within one :: segment, ** across segments (dma_c::*, *::xfer_*, dma_pkg::**); abstract matches are skipped |
 | `--target-cfg` | `NAME=VALUE` |  | override a target_cfg_pkg constant, e.g. HAVE_EVENT_WAIT=false (repeatable; see `pssc targets`) |
 | `-X, --target-opt` | `NAME=VALUE` |  | pass a target-specific option (repeatable). NAME is defined by the target; a bare NAME means NAME=true |
 | `--root-action` | `NAME` |  | C targets: action whose activity the generated main runs (simple or qualified name; default: auto-detect the single top action) |
@@ -126,7 +132,7 @@ pssc compile SOURCES [SOURCES ...] [options]
 | `--package` | `NAME` |  | sv-progseq: generated package name (default: <root>_pkg) |
 | `--sv-reg-fields` | `{named,folded}` | `named` | sv-progseq: spell a folded masked write as write_field(<FIELD_CONST>, v) ('named', default) or as write_val_masked(<mask>, <val>) ('folded') |
 | `--sv-enum-items` | `{prefixed,verbatim}` | `prefixed` | sv-progseq: name an enum item <ENUM>_<ITEM> ('prefixed', default: `op_e { RD }` is OP_RD) or as written ('verbatim'; two enums' items of one name are refused) |
-| `--with-gen` |  |  | op-model-sv-vm: also hold op-model-sv's generated implementation, and <root>_root_sel::create, which +pss_impl=vm\|native\|gen (default gen) steers at run time |
+| `--with-gen` |  |  | op-model-sv-vm: also hold op-model-sv's generated implementation, and <root>_root_sel::create, which +pssvm.impl=vm\|gen (default gen) steers at run time |
 | `--emit` | `{none,repr,pickle}` | `none` | python target: on-disk artifact to write (none: in-memory only; repr: class-name manifest; pickle: pickled class-name manifest). Default: none. |
 | `--no-rt-pkg` |  |  | sv target: do not emit the bundled zsp_rt_pkg.sv runtime package |
 | `--single-file` |  |  | sv target: emit one zsp_pkg.sv instead of one file per type |
@@ -182,6 +188,7 @@ pssc test [SRC-SPEC ...] [options]
 | `-x, --exitfirst` |  |  | stop after the first failure |
 | `--strict` |  |  | fail a test that records no checks (it asserted nothing) |
 | `--targets` | `T1,T2` |  | op-model targets whose gate the code under test must pass before tests run; default: [tool.pssunit].targets, else op-model-c; 'none' gates nothing |
+| `--pssunit-lib` | `FILE [FILE ...]` |  | the pssunit library's files, in order (a cfg file, pssunit_pkg.pss, pssunit_mock_pkg.pss), in place of the bundled pssunit_pkg; default: [tool.pssunit].library, else a pssunit_pkg given among the sources, else the bundled one. It takes every word after it: give the sources first |
 | `--engine` | `{py,c,gen-py,gen-sv}` |  | the engine the tests run on: py (the Python VM), c (the C engine; a test it cannot run yet is an ERROR that says why) or gen-py (the op-model-py generated code, on the fake, checked against a py run: a different bus access FAILs; a test that cannot be exported is SKIPped with the reason) or gen-sv (the op-model-sv generated code under Verilator, served the py run's reads and checked the same way); default: $PSSC_ENGINE, else py |
 | `--platform` | `fake\|py:MOD[:CLASS]\|sim:S` |  | the platform for every test: fake (a register fake per test), or MOD's @pv.* doubles and a new CLASS() per test, or sim:S to build, hot reload and run the tests in server-mode simulation S; default: [tool.pssunit].platform |
 | `--reg-semantics` | `FILE` |  | register field kinds (clear on read, write 1 to clear or set, read-only, ...) from an IP-XACT .xml, a SystemRDL .rdl (needs systemrdl-compiler) or a JSON {register: {field: kind}} table, for the fake and the register checks; a field_access annotation wins over it |
@@ -189,6 +196,9 @@ pssc test [SRC-SPEC ...] [options]
 | `--cov` | `PATH` |  | write statement, branch and register coverage to PATH: a covsight database (UCIS, with per-test history) if PATH ends in .cdb, else JSON; needs the debug image |
 | `--trace` | `{off,fail,all}` | `off` | write each test's events (statements, calls, register accesses), with source lines, as NDJSON: 'all' for every test, 'fail' for failing ones; needs the debug image; default: off |
 | `--trace-dir` | `DIR` |  | where --trace writes <test-id>.ndjson; default: .pssunit/traces |
+| `--plan-out` | `DIR` |  | write each test's realised plan (the actions that ran, their values, flow objects, resource claims, order and each select/if/repeat outcome) to DIR/<test-id>.plan.json; --engine py only |
+| `--reduce` |  |  | reduce a failing test to the fewest actions that still fail the same way (the others still planned, with no effects), with the same seed; writes .pssunit/reduce/<test-id>.json; --engine py only |
+| `--drop` | `FILE\|IDS` |  | run the actions with these stim ids (comma separated, or a --reduce file's 'dropped') with no effects; --engine py only |
 | `--cov-scope` | `COMP` |  | count coverage only in component type COMP, its sub-components and its base and derived types (repeatable); default: the tests' @pssunit_pkg::under_test, else all but tests, mocks and libraries |
 | `--ctrf` | `PATH` | `pssunit-ctrf.json` | write a CTRF JSON report to PATH; default: pssunit-ctrf.json |
 | `--report` | `PATH` |  | same as --ctrf PATH |
@@ -212,6 +222,32 @@ Outputs:
 | `--cov` | json-file | `pssunit.coverage/1` |  |
 | `--cov` | cdb-file | `ucis-ncdb` |  |
 | `--trace` | ndjson-file | `zbc-trace/2` |  |
+
+<a id="pssc-run"></a>
+
+## `pssc run`
+
+run one root action once, with a seed
+
+```
+pssc run SOURCES [SOURCES ...] [options]
+```
+
+| argument | value | default | help |
+|---|---|---|---|
+| `SOURCES [SOURCES ...]` |  |  | PSS source file(s) |
+| `--root` | `COMP::ACTION` |  | the root component and the action to run |
+| `--seed` | `N` |  | solver seed; default random, and always reported |
+| `--platform` | `SPEC` |  | fake, py:<module>[:<Class>] or replay:<trace> (as pssc test); default [tool.pssunit].platform, else pssc test's default platform |
+| `--no-debug` |  |  | run the release image (default: the debug image) |
+| `--cov` | `PATH` |  | write the run's statement, branch, register and covergroup coverage to PATH, as pssc test --cov: a covsight database (UCIS) if PATH ends in .cdb, else JSON; needs the debug image |
+
+Outputs:
+
+| when | format | schema | schema file |
+|---|---|---|---|
+| `--cov` | json-file | `pssunit.coverage/1` |  |
+| `--cov` | cdb-file | `ucis-ncdb` |  |
 
 <a id="pssc-model"></a>
 
@@ -335,8 +371,9 @@ pssc build [SRC-SPEC ...] [options]
 |---|---|---|---|
 | `[SRC-SPEC ...]` |  |  | PSS file, directory, glob or @filelist, as for pssc test; default: the current directory |
 | `--image` | `OUT` |  | the image file to write (e.g. out/model.zbc) |
-| `--root` | `COMP` |  | the root component (suite or fixture) to build; needed when the sources have several |
+| `--root` | `COMP` |  | a root candidate (suite or fixture) to build (repeatable; a glob as for --export-action selects several): the first is the image's root, and each other one's image is nested in it, chosen at run time (see pssc image ls); needed when the sources have several |
 | `--api` |  |  | give every function under --root an entry, so a generated facade (target op-model-sv-vm) can call it; --root need not hold tests |
+| `--export-action` | `PATTERN` |  | export the actions PATTERN names, beside the PSS export statements' (repeatable): a qualified name or a unique ::-aligned suffix of one, or a glob (* within one :: segment, ** across: dma_c::*, *::xfer_*, '*'). A pattern must match something; an abstract match, or one not under a --root, is skipped and reported; a name is resolved among the actions under the roots. Every action keeps its entry; the exported ones are flagged (see pssc image ls) |
 | `--generation` | `N` | `0` | the build number recorded in the image (default 0 = unset, so the image is reproducible) |
 | `--no-sources` |  |  | leave the PSS sources out of the image |
 | `--native` |  |  | the image is for the C engine in a simulation, which has no Python: refuse it when the platform's Python doubles (@pv.mock/spy/implements) name a function or import in it, with their locations |
@@ -349,6 +386,41 @@ Outputs:
 |---|---|---|---|
 | `--image` | zbc-file | `zbc-debug` |  |
 | `--json` | json | `pssc.image/1` |  |
+
+<a id="pssc-image"></a>
+
+## `pssc image`
+
+inspect a model image (.zbc) written by pssc build --image
+
+```
+pssc image {ls}
+```
+
+| subcommand | purpose |
+|---|---|
+| [`ls`](#pssc-image-ls) | the image's catalog: its roots (API hash, constructor) and exported actions (roots, fixed parameters), from the image alone |
+
+<a id="pssc-image-ls"></a>
+
+### `pssc image ls`
+
+the image's catalog: its roots (API hash, constructor) and exported actions (roots, fixed parameters), from the image alone
+
+```
+pssc image ls IMAGE [options]
+```
+
+| argument | value | default | help |
+|---|---|---|---|
+| `IMAGE` |  |  | the .zbc image |
+| `--json` |  |  | print one JSON document (schema pssc.image-catalog/1) |
+
+Outputs:
+
+| when | format | schema | schema file |
+|---|---|---|---|
+| `--json` | json | `pssc.image-catalog/1` | `docs/schemas/pssc.image-catalog-1.json` |
 
 <a id="pssc-dbg"></a>
 
@@ -872,7 +944,7 @@ Outputs:
 
 ## `pssc sim`
 
-server-mode simulations (`+pssvm_serve`) registered with the workspace daemon
+server-mode simulations (`+pssvm.serve=1`) registered with the workspace daemon
 
 ```
 pssc sim {list,run,log,reload,attach,resume,end}
@@ -885,7 +957,7 @@ pssc sim {list,run,log,reload,attach,resume,end}
 | [`log`](#pssc-sim-log) | show a simulation's events (oldest kept first) |
 | [`reload`](#pssc-sim-reload) | hot reload: make a rebuilt image (`pssc build --image`) the simulation's next generation, between runs |
 | [`attach`](#pssc-sim-attach) | debug a simulation: a `pssc dbg` session on its VM (not stopped; set breakpoints, then `pssc dbg continue` waits for a stop) |
-| [`resume`](#pssc-sim-resume) | go on from a test held by `+pssvm_dbg_on_fail` (the simulation is held after it failed; `held` in `pssc sim log`) |
+| [`resume`](#pssc-sim-resume) | go on from a test held by `+pssvm.dbg_on_fail=1` (the simulation is held after it failed; `held` in `pssc sim log`) |
 | [`end`](#pssc-sim-end) | end a simulation (its testbench finishes) |
 
 <a id="pssc-sim-list"></a>
@@ -922,7 +994,7 @@ pssc sim run [SEL ...] [options]
 |---|---|---|---|
 | `--session` | `ID` |  | the session, by id or name (default: the only one) |
 | `--json` |  |  | print one JSON object |
-| `[SEL ...]` |  |  | test name or glob, as for `+pssunit=` (none: every test) |
+| `[SEL ...]` |  |  | test name or glob, as for `+pssunit.tests=` (none: every test) |
 | `--timeout` | `SECONDS` |  | give up waiting after this long (default: wait) |
 
 Outputs:
@@ -997,7 +1069,7 @@ pssc sim attach [options]
 
 ### `pssc sim resume`
 
-go on from a test held by `+pssvm_dbg_on_fail` (the simulation is held after it failed; `held` in `pssc sim log`)
+go on from a test held by `+pssvm.dbg_on_fail=1` (the simulation is held after it failed; `held` in `pssc sim log`)
 
 ```
 pssc sim resume [options]
@@ -1047,23 +1119,24 @@ pssc dap
 read a coverage report (pssc test --cov)
 
 ```
-pssc cov {gaps,diff,report,lcov,cobertura,merge}
+pssc cov {gaps,diff,report,lcov,cobertura,merge,from-trace}
 ```
 
 | subcommand | purpose |
 |---|---|
-| [`gaps`](#pssc-cov-gaps) | every statement, branch arm, register and field bin the tests never reached, with source context |
+| [`gaps`](#pssc-cov-gaps) | every statement, branch arm, register, field bin and covergroup bin the tests never reached, with source context |
 | [`diff`](#pssc-cov-diff) | the statements and branch arms never reached on lines added or changed since a git revision (the working tree against --base) |
 | [`report`](#pssc-cov-report) | statements, branch arms, registers and field bins hit, in all and per scope and register |
 | [`lcov`](#pssc-cov-lcov) | statement and branch-arm coverage as an LCOV tracefile (genhtml, editors) |
 | [`cobertura`](#pssc-cov-cobertura) | statement and branch-arm coverage as Cobertura XML (CI coverage views) |
 | [`merge`](#pssc-cov-merge) | sum several coverage reports into one (the runs of a CI matrix, say) |
+| [`from-trace`](#pssc-cov-from-trace) | the statement, branch-arm and register coverage of recorded runs (a simulation's +pssvm.trace=DIR files, the C engine's trace=), to merge with a standalone run's |
 
 <a id="pssc-cov-gaps"></a>
 
 ### `pssc cov gaps`
 
-every statement, branch arm, register and field bin the tests never reached, with source context
+every statement, branch arm, register, field bin and covergroup bin the tests never reached, with source context
 
 ```
 pssc cov gaps REPORT [options]
@@ -1072,7 +1145,7 @@ pssc cov gaps REPORT [options]
 | argument | value | default | help |
 |---|---|---|---|
 | `REPORT` |  |  | a coverage report: pssunit.coverage/1 JSON (pssc test --cov x.json) or a covsight database (--cov x.cdb) |
-| `--kind` | `{statement,arm,register,bin}` |  | only gaps of this kind (repeatable) |
+| `--kind` | `{statement,arm,register,bin,cgbin}` |  | only gaps of this kind (repeatable) |
 | `--context` | `N` | `2` | source lines shown before and after a gap (default 2) |
 | `--source-root` | `DIR` |  | a directory relative source paths are read from (repeatable; then the cwd, then the report's directory) |
 | `--json` |  |  | print one JSON document (schema pssc.cov-gaps/1) |
@@ -1097,7 +1170,7 @@ pssc cov diff REPORT [options]
 |---|---|---|---|
 | `REPORT` |  |  | a coverage report: pssunit.coverage/1 JSON (pssc test --cov x.json) or a covsight database (--cov x.cdb) |
 | `--base` | `REF` |  | the git revision to compare with (a branch, tag or commit) |
-| `--kind` | `{statement,arm,register,bin}` |  | only gaps of this kind (repeatable) |
+| `--kind` | `{statement,arm,register,bin,cgbin}` |  | only gaps of this kind (repeatable) |
 | `--context` | `N` | `2` | source lines shown before and after a gap (default 2) |
 | `--source-root` | `DIR` |  | a directory relative source paths are read from (repeatable; then the cwd, then the report's directory) |
 | `--json` |  |  | print one JSON document (schema pssc.cov-diff/1) |
@@ -1194,6 +1267,22 @@ Outputs:
 |---|---|---|---|
 | `-o` | json-file | `pssunit.coverage/1` |  |
 | `-o` | cdb-file | `ucis-ncdb` |  |
+
+<a id="pssc-cov-from-trace"></a>
+
+### `pssc cov from-trace`
+
+the statement, branch-arm and register coverage of recorded runs (a simulation's +pssvm.trace=DIR files, the C engine's trace=), to merge with a standalone run's
+
+```
+pssc cov from-trace TRACE [TRACE ...] [options]
+```
+
+| argument | value | default | help |
+|---|---|---|---|
+| `TRACE [TRACE ...]` |  |  | a trace file (NDJSON or binary), or a directory of them |
+| `--image` | `IMAGE` |  | the .zbc the runs ran: adds the points they never reached, with source lines, and its registers |
+| `-o, --output` | `FILE` |  | the report to write: a covsight database with a test per trace if it ends in .cdb, else pssunit.coverage/1 JSON |
 
 <a id="pssc-trace"></a>
 
@@ -1387,7 +1476,7 @@ pssc sv-core-path [options]
 
 ## `pssc sv-pssvm-path`
 
-print the directory of the bundled SV engine package (pssvm_pkg), which runs a `pssc build --image` image in a simulation
+print the directory of pssvm_pkg.sv (the PSS face of the SV runtime that runs a `pssc build --image` image in a simulation), pssvm_uvm_pkg.sv and the generic bench tb/
 
 ```
 pssc sv-pssvm-path [options]
@@ -1396,8 +1485,42 @@ pssc sv-pssvm-path [options]
 | argument | value | default | help |
 |---|---|---|---|
 | `--file` |  |  | print the path to pssvm_pkg.sv instead of its directory |
-| `--py` |  |  | print the PYTHONPATH the simulation needs for the pyvm engine (pssvm_hif_pkg over pyhdl-if: pssc and pssvm_dpi_shim) |
-| `--lib` |  |  | print the path to the C engine's shared library (built on first use) that a simulation links for the native engine (+define+PSSVM_DPI, class pssvm_engine_dpi) |
+| `--rt-bc` | `{py,c}` |  | print the path to the zsp_rt_bc_pkg.sv variant to compile: py (pyvm over pyhdl-if) or c (the C engine over DPI-C); the one compiled chooses the interpreter |
+| `--rt-bc-incdir` |  |  | print the directory to put on +incdir for either zsp_rt_bc_pkg.sv variant (zsp_rt_bc_common.svh and friends) |
+| `--py` |  |  | print the PYTHONPATH the simulation needs for the pyvm engine (zsp_rt_bc_pkg's py variant over pyhdl-if: pssc and pssvm_dpi_shim) |
+| `--lib` |  |  | print the path to the C engine's shared library (built on first use) that a simulation links for zsp_rt_bc_pkg's c variant; it links dv-solve when installed, so actions can randomize |
+
+<a id="pssc-sv-api"></a>
+
+## `pssc sv-api`
+
+write the typed SV package of a `pssc build --image` image, from the image alone: per root candidate T, T_imp_if (the imports), T_imp_base, T_exp_if (the exported actions and exported global functions) and T_rt::create(pssvm_if, imp, ctor args)
+
+```
+pssc sv-api IMAGE [options]
+```
+
+| argument | value | default | help |
+|---|---|---|---|
+| `IMAGE` |  |  | the .zbc image |
+| `-o, --output` | `FILE` |  | write the package here (default: stdout) |
+| `--package` | `NAME` |  | the package name (default: <first root>_rt_pkg) |
+
+<a id="pssc-py-api"></a>
+
+## `pssc py-api`
+
+write a typing-only Python module for a `pssc build --image` image, from the image alone: per root candidate T, <T>ImportApi and <T> Protocols, its enums and create_<t>(vm, imp, ctor args). pssc.pssvm runs the image without it
+
+```
+pssc py-api IMAGE [options]
+```
+
+| argument | value | default | help |
+|---|---|---|---|
+| `IMAGE` |  |  | the .zbc image |
+| `-o, --output` | `FILE` |  | write the module here (default: stdout) |
+| `--py-await` | `{sync,async}` | `sync` | type the async host (pssvm.load(..., await_style='async')) (default: sync) |
 
 <a id="pssc-c-core-path"></a>
 
