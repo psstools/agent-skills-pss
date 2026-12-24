@@ -24,7 +24,9 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/psstools/agent-skills-pss"
+Homepage = "https://psstools.github.io/agent-skills-pss/"
+Documentation = "https://psstools.github.io/agent-skills-pss/"
+Source = "https://github.com/psstools/agent-skills-pss"
 
 [project.entry-points."agent.skills"]
 agent-skills-pss = "agent_skills_pss.skills:get_skill_dirs"

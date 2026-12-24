@@ -1,0 +1,163 @@
+// Unit tests of the timer operations (blocking build), run on the register fake.
+
+import pssunit_pkg::*;
+import addr_reg_pkg::*;
+import timer_regs_pkg::*;
+import timer_types_pkg::*;
+
+// The device behaviour of spec.md that the register fake does not have.
+component timer_mock_c : pssunit_pkg::mock_c {
+    /** A write of 1 to STATUS.EXPIRED clears it. */
+    @pssunit_pkg::on_write {.reg = "t.regs.status", .field = "expired"}
+    target function void w1c(pssunit_pkg::access_s a) {
+        pssunit_pkg::poke_field("t.regs.status", "expired", 0);
+    }
+
+    /** Writing EN=1 starts counting; expiry comes 3 time units later. */
+    @pssunit_pkg::on_write {.reg = "t.regs.ctrl"}
+    target function void control(pssunit_pkg::access_s a) {
+        pssunit_pkg::state_set("ctrl", a.data);
+        if ((a.data & 1) != 0) {
+            pssunit_pkg::schedule_after(3, "expire", 0);
+        }
+    }
+
+    @pssunit_pkg::on_event {.name = "expire"}
+    target function void expire(int unused) {
+        bit[64] ctrl;
+        ctrl = pssunit_pkg::state_get("ctrl");
+        if ((ctrl & 1) != 0) {
+            pssunit_pkg::poke_field("t.regs.ctrl", "en", 0);
+            pssunit_pkg::poke_field("t.regs.status", "expired", 1);
+            if ((ctrl & 2) != 0) {
+                pssunit_pkg::raise_irq();
+            }
+        }
+    }
+}
+
+component timer_fx_c : fixture_c {
+    timer_c       t;
+    timer_mock_c  mock;
+
+    @pssunit_pkg::setup
+    function void bind_timer() {
+        t.initialize(base("t"));
+    }
+}
+
+extend component timer_fx_c {
+    // Checks name registers through the model's own offsets, so pin the
+    // offsets of spec.md: write through the model, read by address.
+    @pssunit_pkg::test
+    function void t_register_offsets() {
+        t.regs.ctrl.write_val(0x10);
+        t.regs.load.write(0x22);
+        t.regs.status.write_val(0x44);
+        check_eq(read32(make_handle_from_handle(base("t"), 0x00)), 0x10, "CTRL at 0x00");
+        check_eq(read32(make_handle_from_handle(base("t"), 0x04)), 0x22, "LOAD at 0x04");
+        check_eq(read32(make_handle_from_handle(base("t"), 0x0C)), 0x44, "STATUS at 0x0C");
+    }
+
+    @pssunit_pkg::test
+    function void t_start_programs_the_timer() {
+        expect_write("t.regs.status", "expired", 1);
+        expect_write("t.regs.load", "", 100);
+        expect_write("t.regs.ctrl", "en", 1);
+        t.count_start(100, timer_prescale_e::TIMER_DIV16);
+        check_seq_strict("clear EXPIRED, load, then enable");
+        check_reg("t.regs.load", 100, "LOAD holds the tick count");
+        check_reg("t.regs.ctrl", 0x23, "EN, IRQ_EN and PRESCALE=/16");
+    }
+
+    @pssunit_pkg::test
+    function void t_start_clears_stale_expired() {
+        poke_field("t.regs.status", "expired", 1);
+        t.count_start(5, timer_prescale_e::TIMER_DIV1);
+        check_field("t.regs.status", "expired", 0, "stale EXPIRED cleared");
+    }
+
+    @pssunit_pkg::test
+    function void t_check_pending_while_running() {
+        t.count_start(5, timer_prescale_e::TIMER_DIV1);
+        check(t.count_check() == timer_status_e::TIMER_PENDING, "running");
+    }
+
+    @pssunit_pkg::test
+    function void t_check_expired_is_repeatable() {
+        poke_field("t.regs.status", "expired", 1);
+        check(t.count_check() == timer_status_e::TIMER_EXPIRED, "first probe");
+        check(t.count_check() == timer_status_e::TIMER_EXPIRED, "second probe");
+        check_field("t.regs.status", "expired", 1, "probe leaves EXPIRED set");
+    }
+
+    @pssunit_pkg::test
+    function void t_stop_disables_without_expiry() {
+        t.count_start(5, timer_prescale_e::TIMER_DIV4);
+        t.count_stop();
+        check_reg("t.regs.ctrl", 0, "CTRL cleared");
+        check_field("t.regs.status", "expired", 0, "no EXPIRED");
+        check(t.count_check() == timer_status_e::TIMER_STOPPED, "stopped");
+    }
+
+    @pssunit_pkg::test
+    function void t_expiry_clear() {
+        poke_field("t.regs.status", "expired", 1);
+        t.expiry_clear();
+        check_written("t.regs.status", "expired", 1, "writes 1 to clear");
+        check_field("t.regs.status", "expired", 0, "EXPIRED cleared");
+    }
+
+    @pssunit_pkg::test
+    function void t_count_waits_for_expiry() {
+        timer_status_e result;
+        result = t.count(10, timer_prescale_e::TIMER_DIV1);
+        check(result == timer_status_e::TIMER_EXPIRED, "expired");
+        check_field("t.regs.ctrl", "en", 0, "hardware cleared EN");
+        check_field("t.regs.status", "expired", 1, "left for expiry_clear");
+    }
+
+    // The waiter blocks first; the other branch then stops the timer.
+    action wait_a {
+        exec body {
+            timer_status_e result;
+            result = comp.t.count_wait();
+            check(result == timer_status_e::TIMER_STOPPED, "waiter sees STOPPED");
+        }
+    }
+
+    action stop_a {
+        exec body {
+            yield;
+            comp.t.count_stop();
+        }
+    }
+
+    action start_a {
+        exec body { comp.t.count_start(10, timer_prescale_e::TIMER_DIV1); }
+    }
+
+    action t_stop_wakes_waiter_a : test_a {
+        activity {
+            do start_a;
+            parallel {
+                do wait_a;
+                do stop_a;
+            }
+        }
+    }
+
+    action check_acked_a {
+        exec body {
+            check_field("t.regs.status", "expired", 0, "count_a acknowledges");
+        }
+    }
+
+    @pssunit_pkg::property {.runs = 8}
+    action t_count_action_a : test_a {
+        activity {
+            do timer_c::count_a;
+            do check_acked_a;
+        }
+    }
+}

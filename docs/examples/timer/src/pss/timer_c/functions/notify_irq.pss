@@ -1,0 +1,9 @@
+extend component timer_c {
+    /**
+     * Blocking build only. The environment calls this when it sees irq go
+     * high; nothing in the model calls it.
+     */
+    target function void notify_irq() {
+        wake.try_put(1);
+    }
+}

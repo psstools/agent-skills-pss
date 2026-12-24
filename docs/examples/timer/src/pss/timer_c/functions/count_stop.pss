@@ -1,0 +1,12 @@
+extend component timer_c {
+    /**
+     * Stop the timer early. Does not set EXPIRED. An expiry that happened
+     * first stays reported. Also clears IRQ_EN and PRESCALE.
+     */
+    target function void count_stop() {
+        regs.ctrl.write_val(0);
+
+        // A stop raises no irq, so wake a blocked count_wait() here.
+        wake.try_put(1);
+    }
+}

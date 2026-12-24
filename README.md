@@ -1,5 +1,7 @@
 # agent-skills-pss
 
+**Documentation: <https://psstools.github.io/agent-skills-pss/>**
+
 Agent skills for writing, reviewing and deriving PSS (Portable Test and
 Stimulus, Accellera 3.1) models:
 
@@ -24,9 +26,13 @@ installed:
 
 ```yaml
 # ivpm.yaml
-deps:
-  - name: agent-skills-pss
-    src: pypi
+package:
+  name: my-model
+  dep-sets:
+    - name: default-dev
+      deps:
+        - name: agent-skills-pss
+          src: pypi
 ```
 
 To locate the skills directly:
@@ -36,7 +42,9 @@ from agent_skills_pss import get_skill_dirs
 get_skill_dirs()   # absolute paths, one per skill directory
 ```
 
-A git checkout of this repository works too: the skills live in `skills/`.
+Without IVPM, link or copy those directories into your agent's skill folder; the
+[install page](https://psstools.github.io/agent-skills-pss/install.html) has the
+commands. A git checkout of this repository works too: the skills live in `skills/`.
 
 ## Releasing
 

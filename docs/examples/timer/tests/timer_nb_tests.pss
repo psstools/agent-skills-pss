@@ -1,0 +1,32 @@
+// Unit tests of the non-blocking build.
+
+import pssunit_pkg::*;
+import timer_regs_pkg::*;
+import timer_types_pkg::*;
+
+component timer_nb_fx_c : fixture_c {
+    timer_c t;
+
+    @pssunit_pkg::setup
+    function void bind_timer() {
+        t.initialize(base("t"));
+    }
+}
+
+extend component timer_nb_fx_c {
+    @pssunit_pkg::test
+    function void t_start_leaves_irq_disabled() {
+        t.count_start(100, timer_prescale_e::TIMER_DIV64);
+        check_reg("t.regs.load", 100, "LOAD holds the tick count");
+        check_reg("t.regs.ctrl", 0x31, "EN and PRESCALE=/64, IRQ_EN clear");
+    }
+
+    @pssunit_pkg::test
+    function void t_poll_until_expired() {
+        t.count_start(100, timer_prescale_e::TIMER_DIV1);
+        check(t.count_check() == timer_status_e::TIMER_PENDING, "first poll");
+        status_sequence("t.regs.ctrl", "en", 0);
+        status_sequence("t.regs.status", "expired", 1);
+        check(t.count_check() == timer_status_e::TIMER_EXPIRED, "second poll");
+    }
+}

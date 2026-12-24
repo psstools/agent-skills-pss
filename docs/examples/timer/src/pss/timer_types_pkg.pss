@@ -1,0 +1,8 @@
+package timer_types_pkg {
+    /** Outcome of a count. The blocking forms never return TIMER_PENDING. */
+    enum timer_status_e {
+        TIMER_EXPIRED,
+        TIMER_STOPPED,
+        TIMER_PENDING
+    }
+}

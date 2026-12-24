@@ -1,0 +1,26 @@
+import timer_regs_pkg::*;
+import timer_types_pkg::*;
+
+extend component timer_c {
+    /**
+     * Probe the current count once. Changes no device state, so it may be
+     * repeated. TIMER_STOPPED means the timer is idle with EXPIRED clear:
+     * stopped early, never started, or already cleared by expiry_clear().
+     */
+    target function timer_status_e count_check() {
+        timer_ctrl_s ctrl;
+        timer_status_s status;
+
+        // CTRL first: the other order can miss an expiry that lands between
+        // the two reads and report it as TIMER_STOPPED.
+        ctrl = regs.ctrl.read();
+        if (ctrl.en == 1) {
+            return timer_status_e::TIMER_PENDING;
+        }
+        status = regs.status.read();
+        if (status.expired == 1) {
+            return timer_status_e::TIMER_EXPIRED;
+        }
+        return timer_status_e::TIMER_STOPPED;
+    }
+}

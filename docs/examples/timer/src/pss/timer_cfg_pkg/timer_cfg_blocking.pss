@@ -1,0 +1,6 @@
+package timer_cfg_pkg {
+    // Build exactly one of the timer_cfg_*.pss files.
+
+    /** Whether this build has count_wait() and count(). */
+    static const bool TIMER_HAS_BLOCKING = true;
+}

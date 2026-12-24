@@ -1,0 +1,7 @@
+extend component timer_c {
+    /** Block until something may have changed. */
+    target function void wait_related_event() {
+        bit token;
+        token = wake.get();
+    }
+}

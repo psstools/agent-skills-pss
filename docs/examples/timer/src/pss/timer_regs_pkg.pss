@@ -1,0 +1,81 @@
+package timer_regs_pkg {
+    // Register model of the interval timer, hand-written from spec.md
+    // ("Registers" and "Operation").
+    // Source of truth: spec.md. Hand-written because the project has no
+    // SystemRDL toolchain or description. Not cross-checked against RTL: none
+    // is available in this repository.
+    //
+    //   0x00 CTRL   RW
+    //   0x04 LOAD   RW
+    //   0x08 COUNT  RO
+    //   0x0C STATUS W1C
+
+    import std_pkg::*;
+    import addr_reg_pkg::*;
+
+    /** CTRL.PRESCALE: divider applied to the timer clock. */
+    enum timer_prescale_e : bit[2] {
+        TIMER_DIV1  = 0,
+        TIMER_DIV4  = 1,
+        TIMER_DIV16 = 2,
+        TIMER_DIV64 = 3
+    }
+
+    struct timer_ctrl_s : packed_s<> {
+        rand bit              en;         // 0     RW, cleared by hardware on expiry. Reset 0
+        rand bit              irq_en;     // 1     RW. Reset 0
+        rand bit[2]           reserved0;  // 3:2   reserved, reads 0
+        rand timer_prescale_e prescale;   // 5:4   RW. Reset 0
+        rand bit[26]          reserved1;  // 31:6  reserved, reads 0
+    }
+
+    /**
+     * Hardware clears EN when the count expires. Do not use write_masked,
+     * write_val_masked, write_field or write_fields on this register while the
+     * timer runs: an expiry between the read and the write-back restarts it.
+     */
+    pure component timer_ctrl_r : reg_c<timer_ctrl_s, READWRITE, 32> {}
+
+    /** Start value in clock ticks. Writes are ignored while CTRL.EN is 1. */
+    pure component timer_load_r : reg_c<bit[32], READWRITE, 32> {}
+
+    /** Current count, changed by hardware. */
+    pure component timer_count_r : reg_c<bit[32], READONLY, 32> {}
+
+    struct timer_status_s : packed_s<> {
+        rand bit      expired;   // 0     W1C, set by hardware. Reset 0
+        rand bit[31]  reserved;  // 31:1  reserved
+    }
+
+    /**
+     * Write 1 to clear. Do not use write_masked, write_val_masked, write_field
+     * or write_fields on this register: the hidden write-back clears EXPIRED
+     * whenever it is set.
+     */
+    pure component timer_status_r : reg_c<timer_status_s, READWRITE, 32> {}
+
+    pure component timer_regs_c : reg_group_c {
+        timer_ctrl_r    ctrl;    // 0x00
+        timer_load_r    load;    // 0x04
+        timer_count_r   count;   // 0x08
+        timer_status_r  status;  // 0x0C
+
+        function bit[64] get_offset_of_instance(string name) {
+            match (name) {
+                ["ctrl"]:   return 0x00;
+                ["load"]:   return 0x04;
+                ["count"]:  return 0x08;
+                ["status"]: return 0x0C;
+                default:    return -1;
+            }
+        }
+
+        // The bank has no register arrays.
+        function bit[64] get_offset_of_instance_array(string name, int index) {
+            return -1;
+        }
+    }
+
+    /** Bytes of address space the bank occupies. */
+    static const int TIMER_REG_SPAN = 0x10;
+}

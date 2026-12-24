@@ -1,0 +1,19 @@
+import timer_types_pkg::*;
+
+extend component timer_c {
+    /**
+     * Blocking build only. Return once the count has expired or been stopped.
+     * One waiter at a time. Leaves EXPIRED set: see expiry_clear().
+     * Hangs on expiry unless the environment calls notify_irq().
+     */
+    target function timer_status_e count_wait() {
+        timer_status_e result;
+
+        result = count_check();
+        while (result == timer_status_e::TIMER_PENDING) {
+            wait_related_event();
+            result = count_check();
+        }
+        return result;
+    }
+}

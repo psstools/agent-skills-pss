@@ -1,0 +1,6 @@
+extend component timer_c {
+    /** Clear EXPIRED, which also drops irq. */
+    target function void expiry_clear() {
+        regs.status.write_val(1);
+    }
+}

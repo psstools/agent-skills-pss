@@ -1,0 +1,18 @@
+import timer_regs_pkg::*;
+import timer_types_pkg::*;
+
+extend component timer_c {
+    /** Blocking build only. One whole count, then acknowledge it. */
+    action count_a {
+        rand bit[32]          ticks;
+        rand timer_prescale_e prescale;
+
+        constraint ticks > 0;
+
+        exec body {
+            timer_status_e result;
+            result = comp.count(ticks, prescale);
+            comp.expiry_clear();
+        }
+    }
+}

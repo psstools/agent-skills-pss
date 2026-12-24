@@ -1,0 +1,25 @@
+import std_pkg::*;              // message()
+
+component dma_c {
+    resource channel_r { }
+    pool [2] channel_r channels;    // one per parallel copy
+    bind channels *;
+
+    action copy_a {
+        rand int size;
+        lock channel_r chan;
+        constraint size > 0 && size % 4 == 0;
+        exec body {
+            message(LOW, "copy %d bytes on channel %d", size, chan.instance_id);
+        }
+    }
+
+    action two_copies_a {
+        activity {
+            parallel {
+                do copy_a;
+                do copy_a;
+            }
+        }
+    }
+}

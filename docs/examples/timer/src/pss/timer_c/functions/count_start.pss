@@ -1,0 +1,25 @@
+import timer_regs_pkg::*;
+import timer_cfg_pkg::*;
+
+extend component timer_c {
+    /**
+     * Start a count of `ticks` prescaled clock ticks and return at once.
+     * The timer must be idle: the device ignores LOAD while running.
+     * `ticks` must be nonzero (the spec does not define a count of 0).
+     * Clears any EXPIRED left over from an earlier count. IRQ_EN is set only
+     * in the blocking build, which needs irq to wake the waiter.
+     */
+    target function void count_start(bit[32] ticks, timer_prescale_e prescale) {
+        timer_ctrl_s ctrl;
+
+        regs.status.write_val(1);
+        regs.load.write(ticks);
+
+        ctrl.en = 1;
+        ctrl.irq_en = TIMER_HAS_BLOCKING;
+        ctrl.reserved0 = 0;
+        ctrl.prescale = prescale;
+        ctrl.reserved1 = 0;
+        regs.ctrl.write(ctrl);
+    }
+}

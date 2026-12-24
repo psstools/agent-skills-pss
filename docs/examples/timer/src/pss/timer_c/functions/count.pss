@@ -1,0 +1,10 @@
+import timer_regs_pkg::*;
+import timer_types_pkg::*;
+
+extend component timer_c {
+    /** Blocking build only. count_start() followed by count_wait(). */
+    target function timer_status_e count(bit[32] ticks, timer_prescale_e prescale) {
+        count_start(ticks, prescale);
+        return count_wait();
+    }
+}
